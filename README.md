@@ -19,6 +19,6 @@ To update the game, upload the changed files to GitHub. Render republishes by it
 | Change | File |
 |---|---|
 | Questions | `js/questions.js` |
-| Swaps per round, squares cleared per answer, objects needed per decoration | top of `js/items.js` |
+| Swaps per round, squares cleared per round, objects needed per decoration | top of `js/items.js` |
 | Gift score levels | `js/scoring.js` |
 | Reward names | top of `js/gift.js` |

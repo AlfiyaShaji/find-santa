@@ -11,10 +11,10 @@ FS.AREAS = {
 };
 
 FS.NEED = 9;          // objects needed to complete one decoration type
-FS.ROUNDS = 12;       // puzzle rounds (13th correct answer opens the door)
+FS.ROUNDS = 12;       // puzzle rounds (the door opens after the last one)
 FS.SWAPS = 6;         // valid swaps in each round
 FS.CELLS = 50;
-FS.CLEAR = 4;         // door cells cleared per correct answer
+FS.CLEAR = 4;         // door cells cleared at the start and after each round
 
 FS.ITEMS = {
   // --- Christmas tree (positions are generated below)

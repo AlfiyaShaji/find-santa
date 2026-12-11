@@ -1,4 +1,4 @@
-/* Game flow: question -> clear snow -> six swaps -> next question ... -> door opens. */
+/* Game flow: one question at the start, then 12 rounds of six swaps. Each finished round clears snow until the door opens. */
 window.FS = window.FS || {};
 (() => {
   const $ = s => document.querySelector(s);
@@ -17,6 +17,7 @@ window.FS = window.FS || {};
       $('#round').textContent = `Round ${Math.min(s.round + 1, FS.ROUNDS)} of ${FS.ROUNDS}`;
       $('#swaps').textContent = Math.max(0, s.swaps);
       $('#tries').innerHTML = [0, 1, 2].map(i => `<i class="${i < 3 - s.wrong ? '' : 'gone'}"></i>`).join('');
+      $('#tries').hidden = s.door.some(Boolean);
       $('#tries').setAttribute('aria-label', `${3 - s.wrong} question attempts left`);
     },
     meters() {
@@ -80,7 +81,7 @@ window.FS = window.FS || {};
       const hearts = () => { $('#q-left').innerHTML = $('#tries').innerHTML; };
       hearts();
       $('#q-text').textContent = q;
-      note.textContent = s.wrong ? `Careful! ${3 - s.wrong} ${s.wrong === 2 ? 'try' : 'tries'} left.` : 'Answer correctly to clear snow from Santa’s door.';
+      note.textContent = s.wrong ? `Careful! ${3 - s.wrong} ${s.wrong === 2 ? 'try' : 'tries'} left.` : 'Answer correctly to start the game.';
       list.innerHTML = '';
       next.hidden = true;
       FS.shuffle([right, ...wrong]).forEach(t => {
@@ -134,8 +135,10 @@ window.FS = window.FS || {};
     for (;;) {
       if (s.phase === 'question') {
         await FS.wait(350);
-        if (!await ask()) { FS.audio.play('over'); $('#over').hidden = false; $('#over button').focus(); return; }
-        // Saved before the animation, so a refresh cannot lose the correct answer.
+        const first = FS.door.cleared() === 0;   // the question is asked only at the start
+        if (first && !await ask()) { FS.audio.play('over'); $('#over').hidden = false; $('#over button').focus(); return; }
+        if (!first) FS.ui.toast('Round complete! Snow is clearing');
+        // Saved before the animation, so a refresh cannot lose progress.
         s.phase = 'play'; s.swaps = FS.SWAPS;
         if (await FS.door.clear(FS.CLEAR)) await showSanta();
       }
