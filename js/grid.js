@@ -101,8 +101,10 @@ FS.grid = (() => {
     FS.state.swaps--;
     FS.ui.info();
     await resolve();
+    // Every matching swap breaks one square of snow on Santa's door.
+    if (await FS.door.clear(1)) await FS.ui.santa();
     FS.save();
-    if (FS.state.swaps <= 0) return end();
+    if (FS.state.swaps <= 0 || FS.door.cleared() >= FS.CELLS) return end();
     if (!FS.allMoves(g).length) { FS.ui.toast('No moves left. Shuffling!'); await deal(); }
     busy = false; arm();
   }

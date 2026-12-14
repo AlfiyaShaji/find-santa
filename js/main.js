@@ -1,4 +1,4 @@
-/* Game flow: one question at the start, then 12 rounds of six swaps. Each finished round clears snow until the door opens. */
+/* Game flow: one question at the start, then rounds of six swaps. Every matching swap breaks snow until the door opens. */
 window.FS = window.FS || {};
 (() => {
   const $ = s => document.querySelector(s);
@@ -117,6 +117,7 @@ window.FS = window.FS || {};
     });
   }
 
+  FS.ui.santa = showSanta;
   function showSanta() {
     return new Promise(r => {
       const b = $('#spotted button');
@@ -137,11 +138,12 @@ window.FS = window.FS || {};
         await FS.wait(350);
         const first = FS.door.cleared() === 0;   // the question is asked only at the start
         if (first && !await ask()) { FS.audio.play('over'); $('#over').hidden = false; $('#over button').focus(); return; }
-        if (!first) FS.ui.toast('Round complete! Snow is clearing');
-        // Saved before the animation, so a refresh cannot lose progress.
         s.phase = 'play'; s.swaps = FS.SWAPS;
-        if (await FS.door.clear(FS.CLEAR)) await showSanta();
+        if (first && await FS.door.clear(FS.CLEAR)) await showSanta();
+        FS.save();
       }
+      // Safety net: after the last round the door always opens.
+      if (s.round >= FS.ROUNDS && FS.door.cleared() < FS.CELLS) await FS.door.clear(FS.CELLS);
       if (FS.door.cleared() >= FS.CELLS) { await FS.wait(700); return FS.finale(); }
       FS.ui.wanted(roundList()); FS.ui.info();
       document.body.classList.add('playing');

@@ -10,11 +10,11 @@ FS.AREAS = {
   village: { name: 'Village', max: 15 }
 };
 
-FS.NEED = 9;          // objects needed to complete one decoration type
-FS.ROUNDS = 12;       // puzzle rounds (the door opens after the last one)
+FS.NEED = 6;          // objects needed to complete one decoration type
+FS.ROUNDS = 8;        // puzzle rounds of 6 swaps
 FS.SWAPS = 6;         // valid swaps in each round
 FS.CELLS = 50;
-FS.CLEAR = 4;         // door cells cleared at the start and after each round
+FS.CLEAR = 2;         // door cells cleared by the opening question (each matching swap clears 1 more)
 
 FS.ITEMS = {
   // --- Christmas tree (positions are generated below)
@@ -97,7 +97,7 @@ FS.shuffle = a => {
   return a;
 };
 
-/* Every useful object appears in exactly two rounds. Look-alikes are kept apart. */
+/* Every useful object appears at least once, 12 of them twice. Look-alikes are kept apart. */
 FS.makePlan = () => {
   const half = () => {
     for (;;) {
@@ -111,5 +111,5 @@ FS.makePlan = () => {
       if (ok) return rounds;
     }
   };
-  return [...half(), ...half()].map((r, i) => [...r, FS.FILLERS[i % FS.FILLERS.length]]);
+  return [...half(), ...half().slice(0, FS.ROUNDS - 6)].map((r, i) => [...r, FS.FILLERS[i % FS.FILLERS.length]]);
 };
