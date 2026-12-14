@@ -12,7 +12,7 @@ FS.deco = (() => {
     const [c, x, y, w, rot] = it.slots[i], e = document.createElement('img');
     e.src = it.img ? `assets/${it.img}.webp` : FS.icon(k);
     e.alt = '';
-    e.className = 'v ' + (it.under ? 'z' + (it.under + 1) : 'z4');
+    e.className = 'v area-' + it.area + ' ' + (it.under ? 'z' + (it.under + 1) : 'z4');
     e.style.cssText = `left:${x / 7}%;top:${y / 10}%;width:${w / 7}%;rotate:${rot || 0}deg`;
     cl(c).append(e);
     if (animate) {

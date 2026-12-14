@@ -116,27 +116,16 @@
 
 /* Ending */
 .ending .g-board, .ending .g-info, .ending .g-door { visibility: hidden; }
-#finale { position: fixed; inset: 0; z-index: 10; display: grid; place-items: end center; padding-bottom: calc(var(--cl-bottom) + 6px); pointer-events: none; }
-.portrait #finale { padding-bottom: 150px; }
-/* The ending stage: Santa's door on the left, his sleigh on the right */
-.stage { position: relative; width: min(94vw, 1000px, (100vh - var(--cl-bottom) - 110px) * 1.6); aspect-ratio: 1.6; }
-.bigdoor { position: absolute; left: 2%; bottom: 4%; width: 30%; aspect-ratio: 1 / 1.05; border: clamp(6px, 1.4vw, 16px) solid #6b4022; border-bottom-width: 5px; border-radius: 50% 50% 4px 4px / 40% 40% 4px 4px; box-shadow: 0 12px 40px rgba(5, 8, 35, .6); }
-.inside { position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: radial-gradient(circle at 50% 70%, #ffd98a, #c9721f 55%, #5a2810); }
-.leaf { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 3; background: repeating-linear-gradient(90deg, #c3213a 0 12%, #941228 12% 14%); box-shadow: inset 0 0 0 4px #7d0c20; }
-.leaf.l { left: 0; transform-origin: left; border-radius: 100% 0 0 0 / 80% 0 0 0; } .leaf.r { right: 0; transform-origin: right; border-radius: 0 100% 0 0 / 0 80% 0 0; }
-.leaf::after { content: ''; position: absolute; top: 55%; width: 9%; aspect-ratio: 1; border-radius: 50%; background: var(--gold); } .leaf.l::after { right: 10%; } .leaf.r::after { left: 10%; }
-#fin-who { position: absolute; left: 0; bottom: 4%; height: 46%; aspect-ratio: .68; transform-origin: 50% 100%; }
+/* The ending happens in the real village: Santa leaves his house, rides the sleigh and brings the gift */
+#finale { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+#fin-glow { position: fixed; border-radius: 50% 50% 4% 4% / 30% 30% 2% 2%; background: radial-gradient(circle at 50% 65%, #fff1b8, #f0a23a 55%, #7a3a12); box-shadow: 0 0 30px 8px rgba(255, 190, 90, .7); transform: scaleX(0); opacity: 0; }
+#fin-who { position: fixed; left: 0; top: 0; aspect-ratio: .68; transform-origin: 50% 100%; opacity: 0; z-index: 3; }
 #fin-santa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
 #fin-gift { position: absolute; left: 50%; top: 36%; width: 62%; translate: -50% 0; display: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .4)); }
 #fin-gift.on { display: block; }
-#fin-ride { position: absolute; left: 38%; bottom: 3%; width: 61%; height: 52%; z-index: 4; }
-.ride-in { position: absolute; inset: 0; scale: -1 1; }
-.ride-in > * { position: absolute; bottom: 0; }
-.ride-in .sleigh { left: 30%; width: 70%; z-index: 4; }
-.ride-in .deer { width: 22%; z-index: 2; } .ride-in .d1 { left: 2%; } .ride-in .d2 { left: 13%; bottom: 6%; z-index: 1; filter: brightness(.85); }
-.ride-in .reins { left: 20%; width: 16%; bottom: 24%; z-index: 3; }
-#fin-rider { left: 54%; bottom: 14%; height: 74%; z-index: 3; opacity: 0; }
-#fin-say { position: absolute; z-index: 8; left: 50%; bottom: calc(100% + 10px); translate: -50% 0; width: max-content; max-width: min(86vw, 520px); background: #fffaf0; color: var(--ink); font-weight: 700; font-size: clamp(15px, 2vw, 19px); padding: 8px 20px; border-radius: 20px; opacity: 0; scale: .8; transition: .25s; text-align: center; }
+#fin-ride { position: fixed; z-index: 2; transform-origin: 50% 70%; }
+#fin-ride > img { position: absolute; translate: none; }
+#fin-say { position: fixed; z-index: 8; left: 50%; top: 13%; translate: -50% 0; width: max-content; max-width: min(86vw, 520px); background: #fffaf0; color: var(--ink); font-weight: 700; font-size: clamp(16px, 2vw, 20px); padding: 8px 20px; border-radius: 20px; opacity: 0; scale: .8; transition: .25s; text-align: center; box-shadow: 0 6px 20px rgba(5, 8, 35, .4); }
 #fin-say.on { opacity: 1; scale: 1; }
 .card.result { width: min(760px, 100%); display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; align-items: center; }
 .res-stage { position: relative; display: grid; place-items: center; min-height: 250px; border-radius: 16px; background: radial-gradient(circle, #fff 5%, #d9e2fb 70%); }

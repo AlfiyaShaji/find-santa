@@ -1,4 +1,4 @@
-/* The ending: Santa opens his door, rides his sleigh around the village, then brings the player a gift. */
+/* The ending, in the real village: Santa opens his house door, walks to his sleigh, rides around the village, then brings the player a gift. */
 window.FS = window.FS || {};
 FS.REWARDS = {
   legendary: [['star_gold', 'Golden Star of Christmas'], ['reindeer', 'Captain of the Sleigh'], ['sack', "Santa's Magic Sack"]],
@@ -19,69 +19,101 @@ FS.finale = async () => {
 
   document.body.classList.add('ending');
   $('#finale').hidden = false;
-  const stage = $('.stage'), who = $('#fin-who'), ride = $('#fin-ride'), rider = $('#fin-rider'), gift = $('#fin-gift');
-  const W = stage.clientWidth, H = stage.clientHeight, slow = FS.calm ? 0.05 : 1;
+  const who = $('#fin-who'), glow = $('#fin-glow'), gift = $('#fin-gift'), slow = FS.calm ? 0.05 : 1;
+  const R = e => e.getBoundingClientRect();
   const to = (t, v) => new Promise(r => gsap.to(t, { ...v, duration: (v.duration || .6) * slow, onComplete: r }));
   const speak = async (t, ms) => { say.textContent = t; say.classList.add('on'); await FS.wait(ms * Math.max(slow, .5)); say.classList.remove('on'); };
-  const doors = open => {
-    FS.audio.play('door');
-    return Promise.all(['.leaf.l', '.leaf.r'].map((l, i) => to(l, { rotationY: open ? (i ? 105 : -105) : 0, transformPerspective: 900, duration: 1, ease: 'power2.inOut' })));
-  };
-  /* Walk with a little bounce in each step. */
-  const walk = async (x, secs) => {
-    const bob = gsap.to(santa, { y: -H * .025, rotation: 3, duration: .2, yoyo: true, repeat: -1, ease: 'sine.inOut' });
-    await to(who, { x, duration: secs, ease: 'none' });
+  // Santa is drawn at one size (Hs) and scaled; put() places his feet at (cx, by).
+  const Hs = Math.min(innerHeight * .5, 420), Ws = Hs * .68;
+  who.style.height = Hs + 'px';
+  const put = (cx, by, s) => ({ x: cx - Ws / 2, y: by - Hs, scale: s });
+  const walk = async (cx, by, s, secs) => {
+    const bob = gsap.to(santa, { y: -Hs * .025, rotation: 3, duration: .2, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    await to(who, { ...put(cx, by, s), duration: secs, ease: 'none' });
     bob.kill(); gsap.set(santa, { y: 0, rotation: 0 });
   };
-  const doorX = W * .17 - who.offsetWidth / 2;
 
-  // 1. Santa opens the house door (his picture is flipped so he faces the sleigh)
-  gsap.set(santa, { scaleX: -1 });
-  gsap.set(who, { x: doorX, scale: .82, zIndex: 2 });
-  gsap.from(stage, { opacity: 0, y: 40, duration: .6 });
-  await FS.wait(700);
-  await doors(true);
+  // 1. Santa opens the door of his house (right side of the village)
+  const door = R(document.getElementById('house-snow'));
+  Object.assign(glow.style, { left: door.left + 'px', top: door.top + 'px', width: door.width + 'px', height: door.height + 'px' });
+  const sDoor = door.height * .92 / Hs;
+  gsap.set(who, put(door.left + door.width / 2, door.bottom, sDoor));
+  await FS.wait(500);
+  FS.audio.play('door');
+  await to(glow, { scaleX: 1, opacity: 1, duration: .9, ease: 'power2.out' });
+  await to(who, { opacity: 1, duration: .4 });
   FS.audio.play('santa'); FS.confetti(60);
   await speak('Ho ho ho! You found me!', 2200);
+
   // 2. Santa comes out and starts walking
-  gsap.set(who, { zIndex: 6 });
-  await to(who, { scale: 1, y: H * .02, duration: .5, ease: 'back.out(1.6)' });
-  // 3. Santa walks towards the sleigh
+  const sleigh = document.querySelector('#cl-L .lit-sleigh'), sl = R(sleigh);
+  const sNear = sl.height * 1.2 / Hs;
+  await walk(door.left + door.width / 2, door.bottom + (sl.bottom - door.bottom) * .3, (sDoor + sNear) / 2, 1.1);
+  gsap.to(glow, { opacity: .6, duration: 1 });
+
+  // 3. Santa walks towards the sleigh (left side of the village)
   say.textContent = 'Time to get my sleigh ready!'; say.classList.add('on');
-  const seat = rider.getBoundingClientRect(), box = stage.getBoundingClientRect(), me = who.getBoundingClientRect();
-  await walk(seat.left - box.left - me.width * .55, 2.2);
+  await walk(sl.right + Ws * sNear * .2, sl.bottom - sl.height * .04, sNear, 2.6);
   say.classList.remove('on');
+
+  // The sleigh and everything on it become one group that can fly.
+  const ride = document.createElement('div');
+  ride.id = 'fin-ride';
+  const parts = [...document.querySelectorAll('#cl-L .lit-sleigh, #cl-L .area-sleigh')];
+  const box = parts.map(R).reduce((u, r) => ({ l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) }), { l: 1e9, t: 1e9, r: -1e9, b: -1e9 });
+  Object.assign(ride.style, { left: box.l + 'px', top: box.t + 'px', width: box.r - box.l + 'px', height: box.b - box.t + 'px' });
+  const seatX = sl.left + sl.width * .6, seatB = sl.top + sl.height * .6, rh = Hs * sNear * .78;
+  const rider = document.createElement('img');
+  rider.src = 'assets/scene/santa.webp'; rider.alt = '';
+  Object.assign(rider.style, { left: seatX - box.l - rh * .34 + 'px', top: seatB - box.t - rh + 'px', height: rh + 'px', zIndex: 3, opacity: 0 });
+  parts.forEach(p => {
+    const r = R(p), c = p.cloneNode(), z = getComputedStyle(p).zIndex;
+    c.className = '';
+    Object.assign(c.style, { left: r.left + r.width / 2 - p.offsetWidth / 2 - box.l + 'px', top: r.top + r.height / 2 - p.offsetHeight / 2 - box.t + 'px', width: p.offsetWidth + 'px', zIndex: z, filter: getComputedStyle(p).filter });
+    if (p === sleigh) ride.append(rider);       // Santa sits just behind the front of the sleigh
+    ride.append(c);
+  });
+  document.getElementById('finale').append(ride);
+
   // 4. Santa climbs into the sleigh
-  const s2 = seat.height / me.height;
-  await to(who, { x: seat.left - box.left + (seat.width - me.width) / 2, y: -(box.bottom - seat.bottom) + H * .02 - me.height * .12, scale: s2, duration: .7, ease: 'back.out(1.2)' });
-  // 5. Santa sits inside and gets ready
+  await to(who, { ...put(seatX, seatB, rh / Hs), duration: .7, ease: 'back.out(1.3)' });
+  parts.forEach(p => { p.style.visibility = 'hidden'; });
   gsap.set(who, { opacity: 0 }); gsap.set(rider, { opacity: 1 });
-  await to(rider, { y: '6%', duration: .25, yoyo: true, repeat: 1 });
-  // 6. Santa waves and moves around: the sleigh flies a loop over the village
+
+  // 5. Santa sits inside and gets ready
+  await to(rider, { y: rh * .05, duration: .25, yoyo: true, repeat: 1 });
+
+  // 6. Santa waves and goes for a ride around the village
   FS.audio.play('santa');
   const wave = gsap.to(rider, { rotation: -8, duration: .3, yoyo: true, repeat: -1, ease: 'sine.inOut', transformOrigin: '50% 90%' });
   await speak('Look how beautiful my village is!', 1600);
-  const span = innerWidth;
-  await to(ride, { x: span * .7, y: -H * .9, rotation: -8, duration: 1.6, ease: 'power1.in' });
-  gsap.set(ride, { x: -span * 1.1, y: -H * 1.2, rotation: 8 });
+  const VW = innerWidth, VH = innerHeight;
+  gsap.set(ride, { scaleX: -1 });                                   // turn to face right
+  await to(ride, { x: VW * .25, y: -VH * .3, rotation: 6, duration: 1.3, ease: 'power1.in' });
   FS.confetti(40);
-  await to(ride, { x: -span * .2, y: -H * 1.05, rotation: 0, duration: 1.2, ease: 'none' });
-  await to(ride, { x: 0, y: 0, duration: 1.4, ease: 'power2.out' });
-  wave.kill(); gsap.set(rider, { rotation: 0 });
-  // 7. Santa returns with the gift
+  await to(ride, { x: VW * .62, y: -VH * .5, rotation: 0, duration: 1.8, ease: 'sine.inOut' });
+  gsap.set(ride, { scaleX: 1 });                                    // turn back over the house
+  await to(ride, { x: VW * .2, y: -VH * .62, duration: 1.8, ease: 'sine.inOut' });
+  await to(ride, { x: 0, y: 0, rotation: 0, duration: 1.5, ease: 'power2.out' });
+  wave.kill();
+
+  // 7. Santa returns and gives the gift
+  parts.forEach(p => { p.style.visibility = ''; });
+  ride.remove();
   gift.src = `assets/scene/gift_${tier.id}.webp`;
   gift.className = 'on ' + tier.id;
   santa.src = 'assets/scene/santa_gift.webp';
-  gsap.set(santa, { scaleX: 1 });
-  gsap.set(rider, { opacity: 0 });
-  gsap.set(who, { opacity: 1, scale: s2, x: seat.left - box.left + (seat.width - me.width) / 2, y: -(box.bottom - seat.bottom) });
-  await to(who, { y: H * .02, scale: 1, duration: .6, ease: 'bounce.out' });
-  await walk(W * .5 - me.width / 2, 1.2);
+  gsap.set(who, { ...put(seatX, seatB, rh / Hs), opacity: 1 });
+  await to(who, { ...put(sl.right + Ws * sNear * .2, sl.bottom - sl.height * .04, sNear), duration: .6, ease: 'bounce.out' });
+  const foot = document.querySelector('.g-foot').offsetHeight;
+  await walk(VW / 2, VH - foot - 12, sNear * 1.25, 1.6);
   FS.confetti(60); FS.audio.play('gift');
+
   // 8. Santa hands the gift to you
-  await to(who, { scale: 1.35, duration: .8, ease: 'back.out(1.5)' });
-  await to(gift, { scale: 1.25, y: '-8%', duration: .4, yoyo: true, repeat: 1 });
+  await to(who, { ...put(VW / 2, VH - foot - 12, Math.min(1.25, (VH - foot - 90) / Hs)), duration: .8, ease: 'back.out(1.5)' });
+  await to(gift, { scale: 1.2, y: '-8%', duration: .4, yoyo: true, repeat: 1 });
   await speak(`Your village scored ${total} out of 100. This gift is for you!`, 2800);
+  gsap.to([who, glow], { opacity: 0, duration: .5 });
 
   $('#res-score').textContent = total;
   $('#res-tier').textContent = tier.name + ' gift';
