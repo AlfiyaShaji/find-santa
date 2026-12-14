@@ -6,13 +6,17 @@ FS.deco = (() => {
   const units = k => FS.state.units[k] || 0;
   const wanted = k => Math.floor(Math.min(1, units(k) / FS.NEED) * FS.ITEMS[k].slots.length + 1e-6);
 
-  function place(k, i, animate) {
-    const it = FS.ITEMS[k];
-    if (it.show) return it.show(i, animate);   // e.g. the train draws itself
-    const [c, x, y, w, rot] = it.slots[i], e = document.createElement('img');
-    e.src = it.img ? `assets/${it.img}.webp` : FS.icon(k);
+  // The table shows one big cake as soon as any treat is matched, then a slice for each fifth of the treats completed.
+  const TREATS = FS.USEFUL.filter(k => FS.ITEMS[k].table);
+  const tableWanted = () => {
+    const got = TREATS.reduce((t, k) => t + Math.min(units(k), FS.NEED), 0), all = TREATS.length * FS.NEED;
+    return got ? Math.min(FS.TABLE.length, 1 + Math.floor(got / all * (FS.TABLE.length - 1) + 1e-6)) : 0;
+  };
+  function show(slot, src, cls, animate) {
+    const [c, x, y, w, rot] = slot, e = document.createElement('img');
+    e.src = src;
     e.alt = '';
-    e.className = 'v area-' + it.area + ' ' + (it.under ? 'z' + (it.under + 1) : 'z4');
+    e.className = cls;
     e.style.cssText = `left:${x / 7}%;top:${y / 10}%;width:${w / 7}%;rotate:${rot || 0}deg`;
     cl(c).append(e);
     if (animate) {
@@ -21,9 +25,19 @@ FS.deco = (() => {
       FS.audio.play('place');
     }
   }
+  function place(k, i, animate) {
+    const it = FS.ITEMS[k];
+    if (it.show) return it.show(i, animate);   // e.g. the train draws itself
+    show(it.slots[i], it.img ? `assets/${it.img}.webp` : FS.icon(k), 'v area-' + it.area + ' ' + (it.under ? 'z' + (it.under + 1) : 'z4'), animate);
+  }
   function sync(animate) {
     for (const k of FS.USEFUL) {
       while ((placed[k] || 0) < wanted(k)) { place(k, placed[k] || 0, animate); placed[k] = (placed[k] || 0) + 1; }
+    }
+    while ((placed.table || 0) < tableWanted()) {
+      const s = FS.TABLE[placed.table || 0];
+      show(s, `assets/${s[4]}.webp`, 'v z4', animate);
+      placed.table = (placed.table || 0) + 1;
     }
     FS.village.glow();
   }
@@ -32,6 +46,10 @@ FS.deco = (() => {
   function targetOf(k) {
     const it = FS.ITEMS[k];
     if (it.target) return it.target();
+    if (it.table) {
+      const t = FS.TABLE[Math.min(placed.table || 0, FS.TABLE.length - 1)], r = cl(t[0]).getBoundingClientRect();
+      return { x: r.left + t[1] / 700 * r.width, y: r.top + t[2] / 1000 * r.height, w: t[3] / 700 * r.width };
+    }
     const s = it.slots[Math.min(placed[k] || 0, it.slots.length - 1)], r = cl(s[0]).getBoundingClientRect();
     return { x: r.left + s[1] / 700 * r.width, y: r.top + s[2] / 1000 * r.height, w: s[3] / 700 * r.width };
   }

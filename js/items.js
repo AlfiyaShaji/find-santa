@@ -55,11 +55,12 @@ FS.ITEMS = {
   pine:        { name: 'Snowy pines',    area: 'village', under: 1, slots: [['L',560,460,150],['L',650,490,130],['L',470,480,120]] },
   train:       { name: 'Toy train',      area: 'village', slots: [0, 1, 2] },   // drawn by train.js: engine, then 2 carriages
   sign:        { name: 'Signboard',      area: 'village', slots: [['R',255,705,96],['R',38,610,70],['L',40,680,72]] },
-  cake:        { name: 'Christmas cake', area: 'village', tone: 'cake', slots: [['R',490,736,82],['R',400,744,66],['R',582,744,66]] },
-  cupcake:     { name: 'Cupcake',        area: 'village', tone: 'cake', slots: [['R',345,758,44],['R',640,758,44],['R',445,784,44]] },
-  ginger:      { name: 'Gingerbread man',area: 'village', slots: [['R',540,784,48],['R',372,794,46],['R',614,794,46]] },
-  pudding:     { name: 'Pudding',        area: 'village', tone: 'cake', slots: [['R',493,792,54],['R',410,798,50],['R',576,798,50]] },
-  cocoa:       { name: 'Hot chocolate',  area: 'village', slots: [['R',330,800,42],['R',655,800,42],['R',455,814,42]] },
+  // Christmas treats all fill the table together: one big cake, then 5 cake slices around it (see FS.TABLE)
+  cake:        { name: 'Christmas cake', area: 'village', tone: 'cake', table: true, slots: [] },
+  cupcake:     { name: 'Cupcake',        area: 'village', tone: 'cake', table: true, slots: [] },
+  ginger:      { name: 'Gingerbread man',area: 'village', table: true, slots: [] },
+  pudding:     { name: 'Pudding',        area: 'village', tone: 'cake', table: true, slots: [] },
+  cocoa:       { name: 'Hot chocolate',  area: 'village', table: true, slots: [] },
 
   // --- Fillers: pretty, but they decorate nothing
   pinecone:    { name: 'Pine cone', area: null },
@@ -67,6 +68,13 @@ FS.ITEMS = {
   donut:       { name: 'Donut',     area: null },
   cookie:      { name: 'Cookie',    area: null }
 };
+
+/* The Christmas table: [cluster, x, y, width, picture]. The big cake comes first. */
+FS.TABLE = [
+  ['R', 495, 716, 124, 'items/cake'],
+  ['R', 372, 752, 50, 'scene/slice'], ['R', 618, 752, 50, 'scene/slice'],
+  ['R', 416, 778, 50, 'scene/slice'], ['R', 574, 778, 50, 'scene/slice'], ['R', 495, 786, 50, 'scene/slice']
+];
 
 /* The sleigh faces right, towards the village, so its decorations are mirrored and the reindeer lead on the right. */
 for (const it of Object.values(FS.ITEMS)) {
