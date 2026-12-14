@@ -68,6 +68,13 @@ FS.ITEMS = {
   cookie:      { name: 'Cookie',    area: null }
 };
 
+/* The sleigh faces right, towards the village, so its decorations are mirrored and the reindeer lead on the right. */
+for (const it of Object.values(FS.ITEMS)) {
+  if (it.area === 'sleigh') it.slots = it.slots.map(([c, x, y, w, r]) => [c, 690 - x, y, w, -(r || 0)]);
+}
+FS.ITEMS.reindeer.img = 'scene/deer_r';
+FS.ITEMS.reindeer.slots = [['L', 478, 862, 128], ['L', 556, 876, 128], ['L', 632, 890, 128]];
+
 /* Spread the hanging ornaments evenly over the tree. */
 (function hangOnTree() {
   const pts = [], rows = [2, 2, 3, 4, 5, 5, 6, 7, 8];

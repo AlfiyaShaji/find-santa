@@ -4,7 +4,7 @@ FS.village = (() => {
   const img = (src, x, y, w, cls) => `<img class="v ${cls}" src="assets/scene/${src}.webp" alt="" style="left:${x / 7}%;top:${y / 10}%;width:${w / 7}%">`;
   function build() {
     document.getElementById('cl-L').innerHTML =
-      img('fence', 575, 640, 250, 'z0') + img('tree', 215, 385, 430, 'z1 lit-tree') + img('sleigh', 480, 850, 420, 'z3 lit-sleigh');
+      img('fence', 575, 640, 250, 'z0') + img('tree', 215, 385, 430, 'z1 lit-tree') + img('sleigh_r', 210, 850, 420, 'z3 lit-sleigh');
     document.getElementById('cl-R').innerHTML =
       img('house', 385, 366, 620, 'z1 lit-house') +
       `<div id="house-snow" style="left:${392 / 7}%;top:41%;width:${130 / 7}%;height:18%"></div>` +
