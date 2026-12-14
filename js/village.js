@@ -1,3 +1,7 @@
+/* Pop an object into the village. The browser's own animation of the CSS "scale" property is used, because a GSAP
+   transform would take over the object's centring and, if the picture has not loaded yet, measure it wrongly. */
+FS.pop = (e, ms) => e.animate([{ scale: 0, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: FS.calm ? 1 : ms, easing: 'cubic-bezier(.34, 1.7, .64, 1)' });
+
 /* The village drawing: two clusters placed left and right of the puzzle. */
 window.FS = window.FS || {};
 FS.village = (() => {
@@ -33,7 +37,7 @@ FS.village = (() => {
     const e = document.getElementById('v-' + id);
     if (!e || !e.classList.contains('pending')) return;
     e.classList.remove('pending');
-    if (animate) { gsap.from(e, { scale: 0, opacity: 0, duration: .7, ease: 'back.out(1.6)' }); FS.puff(e, 14, 'gold'); }
+    if (animate) { FS.pop(e, 700); FS.puff(e, 14, 'gold'); }
   }
   const missing = id => !!document.querySelector('#v-' + id + '.pending');
   return { build, glow, reveal, missing };

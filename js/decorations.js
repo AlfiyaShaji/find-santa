@@ -21,7 +21,7 @@ FS.deco = (() => {
     e.style.cssText = `left:${x / W}%;top:${y / 10}%;width:${w / W}%;rotate:${rot || 0}deg` + (c === 'M' ? `;z-index:${Math.round(y / 10)}` : '');
     cl(c).append(e);
     if (animate) {
-      gsap.from(e, { scale: 0, duration: .55, ease: 'back.out(2.2)' });
+      FS.pop(e, 550);
       FS.puff(e, 8, 'gold');
       FS.audio.play('place');
     }
