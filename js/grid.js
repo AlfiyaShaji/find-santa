@@ -58,19 +58,26 @@ FS.grid = (() => {
       : FS.ITEMS[k].name + (s ? `, striped: clears its ${s === 'h' ? 'row' : 'column'}` : ''));
     b.innerHTML = k === 'star' ? '<span class="orb"></span>' : `<img src="${FS.icon(k)}" alt="" draggable="false">`;
   }
-  function make(k, i) {
+  function make(k, i, s = null) {
     const b = document.createElement('button');
     b.type = 'button';
-    look(b, k, null);
+    look(b, k, s);
     at(b, i);
     el.append(b);
     return b;
   }
   async function deal() {
     el.querySelectorAll('.piece').forEach(p => p.remove());
+    // Special pieces left on the board are not lost: each one moves onto a random object of the new board.
+    const carry = sp ? sp.filter(Boolean) : [];
     g = FS.newBoard(types);
     sp = g.map(() => null);
-    pieces = g.map(make);
+    FS.shuffle(g.map((_, i) => i)).slice(0, carry.length).forEach((i, n) => {
+      sp[i] = carry[n];
+      if (carry[n] === 'star') g[i] = 'star';
+    });
+    pieces = g.map((k, i) => make(k, i, sp[i]));
+    if (carry.length) FS.ui.toast(carry.length === 1 ? 'Your special piece came with you!' : `Your ${carry.length} special pieces came with you!`);
     await new Promise(r => gsap.from(pieces, { y: -cell() * 5.5, opacity: 0, duration: .5, ease: 'bounce.out', stagger: { each: .012, from: 'end' }, onComplete: r }));
   }
   function arm() {
