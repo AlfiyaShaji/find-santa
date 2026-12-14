@@ -18,18 +18,18 @@ FS.CLEAR = 2;         // door cells cleared by the opening question (each matchi
 
 FS.ITEMS = {
   // --- Christmas tree (positions are generated below)
-  ball_red:    { name: 'Red bauble',     area: 'tree', tone: 'red', hang: 6, w: 34 },
-  ball_gold:   { name: 'Gold bauble',    area: 'tree', hang: 6, w: 34 },
-  ball_blue:   { name: 'Blue bauble',    area: 'tree', hang: 6, w: 34 },
+  ball_red:    { name: 'Red bauble',     area: 'tree', tone: 'red', hang: 7, w: 34 },
+  ball_gold:   { name: 'Gold bauble',    area: 'tree', hang: 7, w: 34 },
+  ball_blue:   { name: 'Blue bauble',    area: 'tree', hang: 7, w: 34 },
   bow:         { name: 'Red ribbon',     area: 'tree', tone: 'red', hang: 5, w: 46 },
   star_gold:   { name: 'Gold star',      area: 'tree', hang: 4, w: 38 },
-  star_silver: { name: 'Silver star',    area: 'tree', hang: 4, w: 38 },
   cane:        { name: 'Candy cane',     area: 'tree', hang: 5, w: 28 },
   snowflake:   { name: 'Snowflake',      area: 'tree', hang: 5, w: 38 },
-  balloons:    { name: 'Balloons',       area: 'tree', hang: 3, w: 46 },
   garland:     { name: 'Garland',        area: 'tree', slots: [['L',215,315,160],['L',215,440,250],['L',215,565,335]] },
 
-  // --- Santa's sleigh
+  // --- Santa's sleigh. The sleigh itself is a puzzle object: it comes to the village when first matched,
+  //     and its decorations appear only once it is there (see decorations.js).
+  sleigh:      { name: 'Sleigh',         area: 'sleigh', base: true, slots: [0] },
   reindeer:    { name: 'Reindeer',       area: 'sleigh', img: 'scene/deer', slots: [['L',205,862,135],['L',118,876,135],['L',36,890,135]] },
   bell:        { name: 'Jingle bell',    area: 'sleigh', slots: [['L',405,905,44],['L',490,908,44],['L',575,905,44]] },
   sack:        { name: "Santa's sack",   area: 'sleigh', tone: 'red', under: 1, slots: [['L',530,790,120],['L',455,800,100],['L',590,775,100]] },
@@ -55,6 +55,7 @@ FS.ITEMS = {
   pine:        { name: 'Snowy pines',    area: 'village', under: 1, slots: [['L',560,460,150],['L',650,490,130],['L',470,480,120]] },
   train:       { name: 'Toy train',      area: 'village', slots: [0, 1, 2] },   // drawn by train.js: engine, then 2 carriages
   sign:        { name: 'Signboard',      area: 'village', slots: [['R',255,705,96],['R',38,610,70],['L',40,680,72]] },
+  table:       { name: 'Christmas table', area: 'village', base: true, slots: [0] },   // the treats wait for it
   // Christmas treats all fill the table together: one big cake, then 5 cake slices around it (see FS.TABLE)
   cake:        { name: 'Christmas cake', area: 'village', tone: 'cake', table: true, slots: [] },
   cupcake:     { name: 'Cupcake',        area: 'village', tone: 'cake', table: true, slots: [] },
@@ -72,7 +73,7 @@ FS.TABLE = [
 
 /* The sleigh faces right, towards the village, so its decorations are mirrored and the reindeer lead on the right. */
 for (const it of Object.values(FS.ITEMS)) {
-  if (it.area === 'sleigh') it.slots = it.slots.map(([c, x, y, w, r]) => [c, 690 - x, y, w, -(r || 0)]);
+  if (it.area === 'sleigh' && !it.base) it.slots = it.slots.map(([c, x, y, w, r]) => [c, 690 - x, y, w, -(r || 0)]);
 }
 FS.ITEMS.reindeer.img = 'scene/deer_r';
 // At most 2 reindeer and 2 harness threads; each thread runs from the sleigh front to its reindeer (drawn in village.js).
@@ -108,11 +109,13 @@ FS.shuffle = a => {
   return a;
 };
 
-/* Every useful object appears at least once, 12 of them twice. Look-alikes are kept apart. */
+/* Every useful object appears at least once, 12 of them twice. Look-alikes are kept apart.
+   The sleigh and the table are always in the first round, because their decorations wait for them. */
 FS.makePlan = () => {
-  const half = () => {
+  const BASES = FS.USEFUL.filter(k => FS.ITEMS[k].base);
+  const half = first => {
     for (;;) {
-      const a = FS.shuffle(FS.USEFUL.slice()), rounds = [];
+      const a = first ? [...BASES, ...FS.shuffle(FS.USEFUL.filter(k => !FS.ITEMS[k].base))] : FS.shuffle(FS.USEFUL.slice()), rounds = [];
       for (let i = 0; i < 6; i++) rounds.push(a.slice(i * 6, i * 6 + 6));
       const ok = rounds.every(r => {
         const n = {};
@@ -122,5 +125,5 @@ FS.makePlan = () => {
       if (ok) return rounds;
     }
   };
-  return [...half(), ...half().slice(0, FS.ROUNDS - 6)];   // 6 useful objects per round, no fillers
+  return [...half(true), ...half(false).slice(0, FS.ROUNDS - 6)];   // 6 useful objects per round, no fillers
 };

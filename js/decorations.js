@@ -4,7 +4,8 @@ FS.deco = (() => {
   let placed = {}, flights = [];
   const cl = id => document.getElementById('cl-' + id);
   const units = k => FS.state.units[k] || 0;
-  const wanted = k => Math.floor(Math.min(1, units(k) / FS.NEED) * FS.ITEMS[k].slots.length + 1e-6);
+  const waiting = it => !it.base && (it.area === 'sleigh' ? FS.village.missing('sleigh') : it.table ? FS.village.missing('table') : false);
+  const wanted = k => FS.ITEMS[k].base ? +(units(k) > 0) : waiting(FS.ITEMS[k]) ? 0 : Math.floor(Math.min(1, units(k) / FS.NEED) * FS.ITEMS[k].slots.length + 1e-6);
 
   // The table shows one big cake as soon as any treat is matched, then a slice for each fifth of the treats completed.
   const TREATS = FS.USEFUL.filter(k => FS.ITEMS[k].table);
@@ -30,17 +31,15 @@ FS.deco = (() => {
     if (it.show) return it.show(i, animate);   // e.g. the train draws itself
     show(it.slots[i], it.img ? `assets/${it.img}.webp` : FS.icon(k), 'v area-' + it.area + ' ' + (it.under ? 'z' + (it.under + 1) : 'z4'), animate);
   }
+  const ORDER = [...FS.USEFUL].sort((a, b) => !!FS.ITEMS[b].base - !!FS.ITEMS[a].base);   // sleigh and table first
   function sync(animate) {
-    const has = test => FS.USEFUL.some(k => test(FS.ITEMS[k]) && units(k) > 0);
-    if (has(it => it.area === 'sleigh')) FS.village.reveal('sleigh', animate);
-    if (has(it => it.table)) FS.village.reveal('table', animate);
-    for (const k of FS.USEFUL) {
+    for (const k of ORDER) {
       while ((placed[k] || 0) < wanted(k)) { place(k, placed[k] || 0, animate); placed[k] = (placed[k] || 0) + 1; }
     }
-    while ((placed.table || 0) < tableWanted()) {
-      const s = FS.TABLE[placed.table || 0];
+    while (!FS.village.missing('table') && (placed.treats || 0) < tableWanted()) {
+      const s = FS.TABLE[placed.treats || 0];
       show(s, `assets/${s[4]}.webp`, 'v z4', animate);
-      placed.table = (placed.table || 0) + 1;
+      placed.treats = (placed.treats || 0) + 1;
     }
     FS.village.glow();
   }
@@ -50,7 +49,7 @@ FS.deco = (() => {
     const it = FS.ITEMS[k];
     if (it.target) return it.target();
     if (it.table) {
-      const t = FS.TABLE[Math.min(placed.table || 0, FS.TABLE.length - 1)], r = cl(t[0]).getBoundingClientRect();
+      const t = FS.TABLE[Math.min(placed.treats || 0, FS.TABLE.length - 1)], r = cl(t[0]).getBoundingClientRect();
       return { x: r.left + t[1] / 700 * r.width, y: r.top + t[2] / 1000 * r.height, w: t[3] / 700 * r.width };
     }
     const s = it.slots[Math.min(placed[k] || 0, it.slots.length - 1)], r = cl(s[0]).getBoundingClientRect();
@@ -76,7 +75,8 @@ FS.deco = (() => {
   /* n: how much decoration this adds. Counted at once, shown when the objects land. */
   function send(k, rects, n) {
     FS.state.units[k] = Math.min(FS.NEED, units(k) + n);
+    if (waiting(FS.ITEMS[k])) FS.ui.toast(FS.ITEMS[k].table ? 'Match a table to bring it to the village!' : 'Match the sleigh to bring it to the village!');
     rects.forEach((r, i) => flyOne(k, r, i * .07, () => sync(true)));
   }
-  return { reset, send, settled: async () => { while (flights.length) await Promise.all(flights); } };
+  return { reset, send, sync, settled: async () => { while (flights.length) await Promise.all(flights); } };
 })();

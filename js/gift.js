@@ -33,7 +33,7 @@ FS.finale = async () => {
     bob.kill(); gsap.set(santa, { y: 0, rotation: 0 });
   };
 
-  FS.village.reveal('sleigh', false);   // Santa needs his sleigh even if none was decorated
+  if (FS.village.missing('sleigh')) { FS.state.units.sleigh = 1; FS.deco.sync(false); }   // Santa needs his sleigh even if it was never matched
   // 1. Santa opens the door of his house (right side of the village)
   const door = R(document.getElementById('house-snow'));
   Object.assign(glow.style, { left: door.left + 'px', top: door.top + 'px', width: door.width + 'px', height: door.height + 'px' });

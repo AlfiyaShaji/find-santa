@@ -32,8 +32,18 @@ FS.village = (() => {
     e.classList.remove('pending');
     if (animate) { gsap.from(e, { scale: 0, opacity: 0, duration: .7, ease: 'back.out(1.6)' }); FS.puff(e, 14, 'gold'); }
   }
-  return { build, glow, reveal };
+  const missing = id => !!document.querySelector('#v-' + id + '.pending');
+  return { build, glow, reveal, missing };
 })();
+
+/* The sleigh and the table are puzzle objects too: matching one brings it to the village. */
+for (const [k, c, x, y, w] of [['sleigh', 'L', 210, 850, 420], ['table', 'R', 495, 840, 410]]) {
+  FS.ITEMS[k].show = (i, animate) => FS.village.reveal(k, animate);
+  FS.ITEMS[k].target = () => {
+    const r = document.getElementById('cl-' + c).getBoundingClientRect();
+    return { x: r.left + x / 700 * r.width, y: r.top + y / 1000 * r.height, w: w / 700 * r.width };
+  };
+}
 
 /* Harness threads: shown one at a time, drawn from the sleigh to the reindeer. */
 FS.ITEMS.reins.show = (i, animate) => {
