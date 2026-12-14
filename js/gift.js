@@ -111,6 +111,26 @@ FS.finale = async () => {
     $('#res-look').textContent = `You unlocked a ${tier.name.toLowerCase()} reward!`;
     btn.hidden = true;
     $('#play-again').hidden = false;
-    $('#play-again').focus({ preventScroll: true });
+    $('#see-village').hidden = false;
+    $('#see-village').focus({ preventScroll: true });
+  };
+  /* Show the whole finished village, with a small bar to get back to the gift or play again. */
+  $('#bar-score').textContent = `${total}/100`;
+  $('#bar-text').textContent = `${tier.name} gift: ${reward}`;
+  $('#see-village').onclick = () => {
+    $('#result').hidden = true;
+    $('#finale').hidden = true;
+    document.body.classList.add('viewing');
+    $('#village-bar').hidden = false;
+    FS.fit();
+    FS.confetti(80);
+    gsap.from('.cluster', { scale: .92, opacity: .4, duration: .8, ease: 'power2.out' });
+    $('#bar-gift').focus({ preventScroll: true });
+  };
+  $('#bar-gift').onclick = () => {
+    $('#village-bar').hidden = true;
+    document.body.classList.remove('viewing');
+    FS.fit();
+    $('#result').hidden = false;
   };
 };

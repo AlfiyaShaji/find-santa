@@ -154,3 +154,11 @@ body:has(#title:not([hidden])) #app { visibility: hidden; }
 .piece.sp-v { background: repeating-linear-gradient(90deg, rgba(255, 207, 64, .85) 0 5px, rgba(255, 255, 255, .7) 5px 10px); }
 .piece .orb { position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, transparent 40%), conic-gradient(#ff4d63, #f6c453, #3fbf7f, #7fc4ff, #b07cff, #ff4d63); box-shadow: 0 0 12px 3px #fff6c9; animation: orb 3s linear infinite; }
 @keyframes orb { to { rotate: 360deg; } }
+
+/* Viewing the finished village after the gift */
+.viewing .g-board, .viewing .g-info, .viewing .g-door { display: none; }
+.portrait.viewing #app { grid-template: "brand tools" auto "village village" 1fr "foot foot" auto / 1fr 1fr; }
+#village-bar { position: fixed; z-index: 20; left: 50%; top: 12px; translate: -50% 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; width: max-content; max-width: calc(100vw - 24px); padding: 6px 8px 8px 18px; border-radius: 30px; background: rgba(16, 26, 68, .9); box-shadow: 0 6px 20px rgba(5, 8, 35, .5); }
+#village-bar p { font-weight: 600; } #village-bar b { color: var(--gold); font-size: 1.25em; }
+#village-bar .btn { margin: 0; font-size: 16px; padding: 6px 18px; }
+.portrait #village-bar { top: 54px; }

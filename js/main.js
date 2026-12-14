@@ -59,8 +59,10 @@ window.FS = window.FS || {};
       root.setProperty('--ground', r.bottom + 'px');
       root.setProperty('--cl-bottom', vh - r.bottom + 'px');
     } else {
-      const side = (vw - cell * 10 - 24) / 2;
-      w = Math.min(side * 1.02, (vh - foot - 30) * .7); h = w / .7;
+      // While viewing the finished village there is no board, so the village spreads out.
+      const viewing = document.body.classList.contains('viewing');
+      const side = viewing ? vw / 2 : (vw - cell * 10 - 24) / 2;
+      w = Math.min(side * 1.02, (vh - foot - (viewing ? 70 : 30)) * .7); h = w / .7;
       root.setProperty('--ground', vh + 'px');
       root.setProperty('--cl-bottom', foot + 'px');
     }
@@ -185,6 +187,7 @@ window.FS = window.FS || {};
     FS.deco.reset(); FS.door.build(); FS.ui.info(); FS.ui.wanted(roundList());
     fit();
     addEventListener('resize', fit);
+    FS.fit = fit;
     if (document.fonts) document.fonts.ready.then(fit);
 
     $('#resume').hidden = !saved;
@@ -195,6 +198,7 @@ window.FS = window.FS || {};
     $('#help button').onclick = () => { $('#help').hidden = true; };
     $('#over button').onclick = fresh;
     $('#play-again').onclick = fresh;
+    $('#bar-again').onclick = fresh;
     // Browsers allow sound only after the first tap.
     addEventListener('pointerdown', () => { if ($('#title').hidden) FS.audio.start(); }, { passive: true });
     let go = null;
