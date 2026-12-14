@@ -7,7 +7,9 @@ FS.deco = (() => {
   const wanted = k => Math.floor(Math.min(1, units(k) / FS.NEED) * FS.ITEMS[k].slots.length + 1e-6);
 
   function place(k, i, animate) {
-    const it = FS.ITEMS[k], [c, x, y, w, rot] = it.slots[i], e = document.createElement('img');
+    const it = FS.ITEMS[k];
+    if (it.show) return it.show(i, animate);   // e.g. the train draws itself
+    const [c, x, y, w, rot] = it.slots[i], e = document.createElement('img');
     e.src = it.img ? `assets/${it.img}.webp` : FS.icon(k);
     e.alt = '';
     e.className = 'v ' + (it.under ? 'z' + (it.under + 1) : 'z4');
@@ -25,10 +27,12 @@ FS.deco = (() => {
     }
     FS.village.glow();
   }
-  function reset() { placed = {}; FS.village.build(); sync(false); }
+  function reset() { placed = {}; FS.village.build(); FS.train.build(); sync(false); }
 
   function targetOf(k) {
-    const it = FS.ITEMS[k], s = it.slots[Math.min(placed[k] || 0, it.slots.length - 1)], r = cl(s[0]).getBoundingClientRect();
+    const it = FS.ITEMS[k];
+    if (it.target) return it.target();
+    const s = it.slots[Math.min(placed[k] || 0, it.slots.length - 1)], r = cl(s[0]).getBoundingClientRect();
     return { x: r.left + s[1] / 700 * r.width, y: r.top + s[2] / 1000 * r.height, w: s[3] / 700 * r.width };
   }
   function flyOne(k, from, delay, then) {

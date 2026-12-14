@@ -53,7 +53,7 @@ FS.ITEMS = {
   lamp:        { name: 'Street lamp',    area: 'village', tone: 'lamp', under: 2, slots: [['L',500,570,66],['L',606,560,66],['L',680,580,60]] },
   gift:        { name: 'Gift box',       area: 'village', slots: [['L',215,700,76],['L',120,692,64],['L',310,692,64]] },
   pine:        { name: 'Snowy pines',    area: 'village', under: 1, slots: [['L',560,460,150],['L',650,490,130],['L',470,480,120]] },
-  train:       { name: 'Toy train',      area: 'village', slots: [['R',66,935,112],['R',162,945,108],['R',252,955,104]] },
+  train:       { name: 'Toy train',      area: 'village', slots: [0, 1, 2] },   // drawn by train.js: engine, then 2 carriages
   sign:        { name: 'Signboard',      area: 'village', slots: [['R',255,705,96],['R',38,610,70],['L',40,680,72]] },
   cake:        { name: 'Christmas cake', area: 'village', tone: 'cake', slots: [['R',490,736,82],['R',400,744,66],['R',582,744,66]] },
   cupcake:     { name: 'Cupcake',        area: 'village', tone: 'cake', slots: [['R',345,758,44],['R',640,758,44],['R',445,784,44]] },

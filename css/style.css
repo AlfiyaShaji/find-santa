@@ -37,3 +37,13 @@ img.z4 { filter: drop-shadow(0 2px 2px rgba(6, 10, 40, .45)); }
 #house-snow i { margin: -12%; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fff 25%, #dfe8ff 70%, #bccbf3); transition: opacity .4s, scale .4s; }
 #house-snow i.gone { opacity: 0; scale: .2; }
 #house-snow img { position: absolute; left: 50%; top: 32%; width: 46%; translate: -50% 0; z-index: 2; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+
+/* Train tracks along the bottom of the village, and the train that runs on them */
+#track { position: fixed; left: 0; right: 0; bottom: calc(var(--cl-bottom) + var(--track-up)); height: var(--rail); z-index: 1;
+  background: linear-gradient(#9aa0b4 0 18%, transparent 18% 70%, #9aa0b4 70% 88%, transparent 88%), repeating-linear-gradient(90deg, #5b3a24 0 7px, transparent 7px 18px); opacity: .9; }
+#train { position: fixed; left: 0; bottom: calc(var(--cl-bottom) + var(--track-up) + var(--rail) * .4); height: var(--car); z-index: 1; display: flex; align-items: flex-end; gap: 2px; will-change: transform; filter: drop-shadow(0 3px 4px rgba(5, 8, 35, .45)); }
+#train .engine { height: 100%; }
+#train .car { height: 84%; width: auto; aspect-ratio: 120 / 92; }
+:root { --car: clamp(44px, 10vh, 92px); --rail: clamp(10px, 1.7vh, 15px); --track-up: 4px; }
+.portrait { --car: clamp(34px, 5.4vh, 56px); }
+.smoke { position: fixed; z-index: 1; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: rgba(240, 244, 255, .8); pointer-events: none; }
