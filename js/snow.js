@@ -7,9 +7,16 @@ FS.door = (() => {
   let el;
   const cleared = () => FS.state.door.filter(Boolean).length;
   function progress() {
-    const n = cleared();
-    document.getElementById('door-count').textContent = `${n} / ${FS.CELLS}`;
-    document.documentElement.style.setProperty('--door', n / FS.CELLS);
+    document.getElementById('door-count').textContent = `${cleared()} / ${FS.CELLS}`;
+    house();
+  }
+  /* The house door mirrors the top grid: its pieces break top-down as cells clear. */
+  function house() {
+    const h = document.getElementById('house-snow'), n = cleared();
+    if (!h) return;
+    if (h.children.length < FS.CELLS) h.innerHTML = '<i></i>'.repeat(FS.CELLS);
+    [...h.querySelectorAll('i')].forEach((p, k) => p.classList.toggle('gone', k < n));
+    if (FS.state.door[FS.state.peep] && !h.querySelector('img')) h.insertAdjacentHTML('beforeend', '<img src="assets/scene/peephole.webp" alt="">');
   }
   function reveal(i) {
     const d = el.children[i];
@@ -27,18 +34,21 @@ FS.door = (() => {
     }
     progress();
   }
-  /* Clear n random snowy cells. Resolves true if the peephole was found. */
+  /* Clear n snowy cells, top row first. Resolves true if the peephole was found. */
   async function clear(n) {
-    const left = FS.shuffle(FS.state.door.map((v, i) => v ? -1 : i).filter(i => i >= 0)).slice(0, n);
+    const left = FS.state.door.map((v, i) => v ? -1 : i).filter(i => i >= 0)
+      .map(i => [Math.floor(i / 10) + Math.random(), i]).sort((a, b) => a[0] - b[0]).slice(0, n).map(p => p[1]);
     left.forEach(i => { FS.state.door[i] = true; });
     FS.save();
     for (const i of left) {
       FS.audio.play('snow');
       FS.puff(el.children[i], 7);
       reveal(i);
+      progress();
+      const h = document.getElementById('house-snow');
+      if (h) FS.puff(h.children[Math.min(cleared(), FS.CELLS) - 1] || h, 5);
       await FS.wait(280);
     }
-    progress();
     return left.includes(FS.state.peep);
   }
   return { build, clear, cleared };

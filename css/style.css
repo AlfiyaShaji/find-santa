@@ -32,4 +32,8 @@ img.z4 { filter: drop-shadow(0 2px 2px rgba(6, 10, 40, .45)); }
 .lit-sleigh { filter: brightness(calc(.75 + .25 * var(--sleigh))) saturate(calc(.6 + .4 * var(--sleigh))); }
 .lit-house { filter: brightness(calc(.66 + .4 * var(--house))) saturate(calc(.65 + .45 * var(--house))) drop-shadow(0 0 calc(24px * var(--house)) rgba(255, 190, 90, .8)); }
 .lit-hearth { filter: brightness(calc(.6 + .45 * var(--fire))) saturate(calc(.35 + .75 * var(--fire))); }
-.door-snow { position: absolute; z-index: 2; aspect-ratio: 1 / 1.15; translate: -50% -100%; opacity: calc(1.1 - var(--door) * 1.1); scale: 1 calc(1 - .6 * var(--door)); transform-origin: bottom; transition: 1s; border-radius: 50% 50% 24% 24% / 60% 60% 22% 22%; background: radial-gradient(circle at 45% 25%, #fff, #d3dffc 70%, #aebfee); }
+/* Snow on the house door: 50 pieces that break from the top down, in step with the top grid */
+#house-snow { position: absolute; z-index: 3; overflow: hidden; display: grid; grid-template: repeat(10, 1fr) / repeat(5, 1fr); border-radius: 50% 50% 4% 4% / 26% 26% 2% 2%; }
+#house-snow i { margin: -12%; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fff 25%, #dfe8ff 70%, #bccbf3); transition: opacity .4s, scale .4s; }
+#house-snow i.gone { opacity: 0; scale: .2; }
+#house-snow img { position: absolute; left: 50%; top: 32%; width: 46%; translate: -50% 0; z-index: 2; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }

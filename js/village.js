@@ -7,7 +7,7 @@ FS.village = (() => {
       img('fence', 575, 640, 250, 'z0') + img('tree', 215, 385, 430, 'z1 lit-tree') + img('sleigh', 480, 850, 420, 'z3 lit-sleigh');
     document.getElementById('cl-R').innerHTML =
       img('house', 385, 366, 620, 'z1 lit-house') +
-      `<div class="door-snow" style="left:${457 / 7}%;top:58%;width:${150 / 7}%"></div>` +
+      `<div id="house-snow" style="left:${392 / 7}%;top:41%;width:${130 / 7}%;height:18%"></div>` +
       img('hearth', 104, 755, 185, 'z1 lit-hearth') +
       `<svg class="v z2" style="left:${495 / 7}%;top:84%;width:${410 / 7}%" viewBox="0 0 410 230">
         <path d="M60 70h16v150H60zM334 70h16v150h-16z" fill="#4a2b18"/>
