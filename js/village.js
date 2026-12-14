@@ -4,7 +4,9 @@ FS.village = (() => {
   const img = (src, x, y, w, cls) => `<img class="v ${cls}" src="assets/scene/${src}.webp" alt="" style="left:${x / 7}%;top:${y / 10}%;width:${w / 7}%">`;
   function build() {
     document.getElementById('cl-L').innerHTML =
-      img('fence', 575, 640, 250, 'z0') + img('tree', 215, 385, 430, 'z1 lit-tree') + img('sleigh_r', 210, 850, 420, 'z3 lit-sleigh');
+      img('fence', 575, 640, 250, 'z0') + img('tree', 215, 385, 430, 'z1 lit-tree') + img('sleigh_r', 210, 850, 420, 'z3 lit-sleigh') +
+      `<svg id="reins" class="area-sleigh" viewBox="380 800 300 120" style="left:${380 / 7}%;top:80%;width:${300 / 7}%">${FS.REINS.map(([a, b, c, d]) =>
+        `<path d="M${a} ${b}Q${(a + c) / 2} ${Math.max(b, d) + 22} ${c} ${d}"/>`).join('')}</svg>`;
     document.getElementById('cl-R').innerHTML =
       img('house', 385, 366, 620, 'z1 lit-house') +
       `<div id="house-snow" style="left:${392 / 7}%;top:41%;width:${130 / 7}%;height:18%"></div>` +
@@ -25,3 +27,19 @@ FS.village = (() => {
   }
   return { build, glow };
 })();
+
+/* Harness threads: shown one at a time, drawn from the sleigh to the reindeer. */
+FS.ITEMS.reins.show = (i, animate) => {
+  const p = document.querySelectorAll('#reins path')[i];
+  if (!p) return;
+  p.classList.add('on');
+  if (animate) {
+    const n = p.getTotalLength();
+    gsap.fromTo(p, { strokeDasharray: n, strokeDashoffset: n }, { strokeDashoffset: 0, duration: .8, ease: 'power1.out' });
+    FS.audio.play('place');
+  }
+};
+FS.ITEMS.reins.target = () => {
+  const ps = document.querySelectorAll('#reins path'), p = [...ps].find(x => !x.classList.contains('on')) || ps[ps.length - 1], r = p.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height, w: r.height * 2 };
+};

@@ -81,7 +81,10 @@ for (const it of Object.values(FS.ITEMS)) {
   if (it.area === 'sleigh') it.slots = it.slots.map(([c, x, y, w, r]) => [c, 690 - x, y, w, -(r || 0)]);
 }
 FS.ITEMS.reindeer.img = 'scene/deer_r';
-FS.ITEMS.reindeer.slots = [['L', 478, 862, 128], ['L', 556, 876, 128], ['L', 632, 890, 128]];
+// At most 2 reindeer and 2 harness threads; each thread runs from the sleigh front to its reindeer (drawn in village.js).
+FS.ITEMS.reindeer.slots = [['L', 520, 885, 124], ['L', 632, 882, 124]];
+FS.REINS = [[398, 852, 535, 880], [398, 846, 647, 877]];   // [from x, from y, to x, to y]
+FS.ITEMS.reins.slots = [0, 1];
 
 /* Spread the hanging ornaments evenly over the tree. */
 (function hangOnTree() {

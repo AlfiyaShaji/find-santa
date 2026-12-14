@@ -68,9 +68,12 @@ FS.finale = async () => {
   rider.src = 'assets/scene/santa_r.webp'; rider.alt = '';
   Object.assign(rider.style, { left: seatX - box.l - rh * .34 + 'px', top: seatB - box.t - rh + 'px', height: rh + 'px', zIndex: 3, opacity: 0 });
   parts.forEach(p => {
-    const r = R(p), c = p.cloneNode(), z = getComputedStyle(p).zIndex;
-    c.className = '';
-    Object.assign(c.style, { left: r.left + r.width / 2 - p.offsetWidth / 2 - box.l + 'px', top: r.top + r.height / 2 - p.offsetHeight / 2 - box.t + 'px', width: p.offsetWidth + 'px', zIndex: z, filter: getComputedStyle(p).filter });
+    const r = R(p), c = p.cloneNode(true), z = getComputedStyle(p).zIndex;
+    const w = p.offsetWidth || r.width, h = p.offsetHeight || r.height;   // SVGs (the reins) have no offset size
+    c.removeAttribute('class');
+    if (p.id) c.removeAttribute('id');
+    Object.assign(c.style, { left: r.left + r.width / 2 - w / 2 - box.l + 'px', top: r.top + r.height / 2 - h / 2 - box.t + 'px', width: w + 'px', zIndex: z, filter: getComputedStyle(p).filter });
+    if (p.tagName === 'svg') { c.style.height = h + 'px'; c.style.position = 'absolute'; }
     if (p === sleigh) ride.append(rider);       // Santa sits just behind the front of the sleigh
     ride.append(c);
   });
