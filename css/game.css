@@ -139,3 +139,10 @@
 #res-bars { display: grid; gap: 7px; margin-bottom: 10px; } #res-bars li { display: grid; grid-template-columns: 1fr auto; font-weight: 600; font-size: 15px; line-height: 1.2; } #res-bars b { background: #dde4f8; --c: var(--pine); } #res-bars em { font-style: normal; }
 @media (max-width: 620px) { .card.result { grid-template-columns: 1fr; gap: 10px; } .res-stage { min-height: 190px; } #res-gift { max-height: 110px; } #res-prize { width: 80px; height: 80px; } }
 body:has(#title:not([hidden])) #app { visibility: hidden; }
+
+/* Special pieces */
+.piece.sp-h, .piece.sp-v { box-shadow: 0 0 10px 2px #ffcf40, inset 0 0 0 3px #f6a400; }
+.piece.sp-h { background: repeating-linear-gradient(0deg, rgba(255, 207, 64, .85) 0 5px, rgba(255, 255, 255, .7) 5px 10px); }
+.piece.sp-v { background: repeating-linear-gradient(90deg, rgba(255, 207, 64, .85) 0 5px, rgba(255, 255, 255, .7) 5px 10px); }
+.piece .orb { position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, transparent 40%), conic-gradient(#ff4d63, #f6c453, #3fbf7f, #7fc4ff, #b07cff, #ff4d63); box-shadow: 0 0 12px 3px #fff6c9; animation: orb 3s linear infinite; }
+@keyframes orb { to { rotate: 360deg; } }

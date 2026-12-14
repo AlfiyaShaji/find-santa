@@ -8,7 +8,7 @@ FS.findRuns = g => {
     for (let l = 0; l < lines; l++) for (let i = 0; i < len;) {
       const t = g[at(l, i)]; let j = i + 1;
       while (j < len && g[at(l, j)] === t) j++;
-      if (t && j - i >= 3) runs.push({ type: t, cells: Array.from({ length: j - i }, (_, n) => at(l, i + n)) });
+      if (t && t !== 'star' && j - i >= 3) runs.push({ type: t, cells: Array.from({ length: j - i }, (_, n) => at(l, i + n)) });
       i = j;
     }
   };
@@ -28,7 +28,7 @@ FS.allMoves = g => {
   const out = [], C = FS.COLS;
   for (let i = 0; i < g.length; i++) for (const j of [i + 1, i + C]) {
     if (j >= g.length || !FS.adjacent(i, j) || g[i] === g[j]) continue;
-    if (FS.findRuns(FS.swapped(g, i, j)).length) out.push([i, j]);
+    if (g[i] === 'star' || g[j] === 'star' || FS.findRuns(FS.swapped(g, i, j)).length) out.push([i, j]);
   }
   return out;
 };

@@ -57,13 +57,5 @@ FS.deco = (() => {
     FS.state.units[k] = Math.min(FS.NEED, units(k) + n);
     rects.forEach((r, i) => flyOne(k, r, i * .07, () => sync(true)));
   }
-  /* Match 4+ bonus: helps whichever decorations are furthest behind. */
-  function bonus(rect, times) {
-    for (let i = 0; i < times; i++) {
-      const k = FS.USEFUL.filter(x => units(x) < FS.NEED).sort((a, b) => units(a) - units(b))[0];
-      if (!k) return;
-      send(k, [rect], 3);
-    }
-  }
-  return { reset, send, bonus, settled: async () => { while (flights.length) await Promise.all(flights); } };
+  return { reset, send, settled: async () => { while (flights.length) await Promise.all(flights); } };
 })();
