@@ -1,6 +1,8 @@
 /* Catalogue of every puzzle object: where it goes and where it appears in the village.
    Positions are [cluster, x, y, width, rotation] on a 700 x 1000 drawing area.
-   Cluster "L" = tree and sleigh side, "R" = house and dining table side. */
+   Cluster "L" = tree and sleigh side, "R" = house and dining table side,
+   "M" = the middle of the village (1000 x 1000, centred between them; see #cl-M).
+   An optional 6th value is a picture for that one spot. */
 window.FS = window.FS || {};
 
 FS.AREAS = {
@@ -49,19 +51,19 @@ FS.ITEMS = {
   poinsettia:  { name: 'Poinsettia',     area: 'house', tone: 'red', slots: [['R',330,628,48],['R',600,620,50],['R',190,622,46]] },
 
   // --- Village and Christmas table
-  snowman:     { name: 'Snowman',        area: 'village', slots: [['L',555,668,118],['L',462,690,84],['L',645,690,84]] },
-  lamp:        { name: 'Street lamp',    area: 'village', tone: 'lamp', under: 2, slots: [['L',500,570,66],['L',606,560,66],['L',680,580,60]] },
-  gift:        { name: 'Gift box',       area: 'village', slots: [['L',215,700,76],['L',120,692,64],['L',310,692,64]] },
-  pine:        { name: 'Snowy pines',    area: 'village', under: 1, slots: [['L',560,460,150],['L',650,490,130],['L',470,480,120]] },
+  snowman:     { name: 'Snowman',        area: 'village', slots: [['L',560,690,118],['M',150,700,104]] },
+  lamp:        { name: 'Street lamp',    area: 'village', tone: 'lamp', slots: [['M',362,760,52],['M',642,760,52],['M',330,930,60]] },   // along the path
+  gift:        { name: 'Gift box',       area: 'village', slots: [['L',215,705,124,0,'scene/gifts'],['L',100,700,64],['L',330,700,64]] },
+  pine:        { name: 'Little Christmas tree', area: 'village', img: 'scene/xtree', icon: 'xtree', slots: [['M',110,890,140],['M',935,640,118],['M',250,610,104]] },
   train:       { name: 'Toy train',      area: 'village', slots: [0, 1, 2] },   // drawn by train.js: engine, then 2 carriages
-  sign:        { name: 'Signboard',      area: 'village', slots: [['R',255,705,96],['R',38,610,70],['L',40,680,72]] },
+  sign:        { name: 'Signboard',      area: 'village', slots: [['R',255,705,96],['L',40,680,72]] },
+  arch:        { name: 'Village arch',   area: 'village', slots: [['M',500,575,330,0,'scene/arch']] },
+  carousel:    { name: 'Carousel',       area: 'village', slots: [['M',790,560,230,0,'scene/carousel']] },
+  pond:        { name: 'Ice pond',       area: 'village', slots: [['M',760,790,290,0,'scene/pond'],['M',905,740,92,0,'scene/deer_stand']] },
+  bench:       { name: 'Bench',          area: 'village', slots: [['M',230,835,170,0,'scene/bench'],['M',790,940,160,0,'scene/bench']] },
   table:       { name: 'Christmas table', area: 'village', base: true, slots: [0] },   // the treats wait for it
-  // Christmas treats all fill the table together: one big cake, then 5 cake slices around it (see FS.TABLE)
-  cake:        { name: 'Christmas cake', area: 'village', tone: 'cake', table: true, slots: [] },
-  cupcake:     { name: 'Cupcake',        area: 'village', tone: 'cake', table: true, slots: [] },
-  ginger:      { name: 'Gingerbread man',area: 'village', table: true, slots: [] },
-  pudding:     { name: 'Pudding',        area: 'village', tone: 'cake', table: true, slots: [] },
-  cocoa:       { name: 'Hot chocolate',  area: 'village', table: true, slots: [] },
+  // The cake fills the table: one big cake, then 5 cake slices around it (see FS.TABLE)
+  cake:        { name: 'Christmas cake', area: 'village', table: true, slots: [] },
 };
 
 /* The Christmas table: [cluster, x, y, width, picture]. The big cake comes first. */
@@ -102,7 +104,7 @@ FS.ITEMS.reins.slots = [0, 1];
 })();
 
 FS.USEFUL = Object.keys(FS.ITEMS).filter(k => FS.ITEMS[k].area);
-FS.icon = k => `assets/items/${k}.webp`;
+FS.icon = k => `assets/items/${(FS.ITEMS[k] && FS.ITEMS[k].icon) || k}.webp`;
 
 FS.shuffle = a => {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }

@@ -22,6 +22,11 @@ h1, h2 { font-family: Xmas, Baloo, serif; line-height: 1.1; text-wrap: balance; 
 .cluster { position: fixed; bottom: var(--cl-bottom); width: var(--clw); height: var(--clh); z-index: 1; }
 #cl-L { left: 0; }
 #cl-R { right: 0; }
+/* The middle of the village (arch, path, carousel, ice pond): a square of the clusters' height, centred.
+   It sits behind the puzzle while playing, and is seen whole in "See my village" and in the ending. */
+#cl-M { position: fixed; left: 50%; bottom: var(--cl-bottom); width: var(--clh); height: var(--clh); margin-left: calc(var(--clh) / -2); z-index: 0; }
+.portrait #cl-M { bottom: calc(var(--cl-bottom) + var(--clh) * .5); }
+.portrait:not(.viewing) #cl-M { visibility: hidden; }
 .portrait #cl-L { left: calc(25vw - var(--clw) / 2); }
 .portrait #cl-R { right: calc(25vw - var(--clw) / 2); }
 .v { position: absolute; translate: -50% -50%; }

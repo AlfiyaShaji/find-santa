@@ -5,7 +5,7 @@ FS.deco = (() => {
   const cl = id => document.getElementById('cl-' + id);
   const units = k => FS.state.units[k] || 0;
   const waiting = it => !it.base && (it.area === 'sleigh' ? FS.village.missing('sleigh') : it.table ? FS.village.missing('table') : false);
-  const wanted = k => FS.ITEMS[k].base ? +(units(k) > 0) : waiting(FS.ITEMS[k]) ? 0 : Math.floor(Math.min(1, units(k) / FS.NEED) * FS.ITEMS[k].slots.length + 1e-6);
+  const wanted = k => FS.ITEMS[k].base ? +(units(k) > 0) : waiting(FS.ITEMS[k]) ? 0 : Math.ceil(Math.min(1, units(k) / FS.NEED) * FS.ITEMS[k].slots.length - 1e-6);   // the first match already shows something
 
   // The table shows one big cake as soon as any treat is matched, then a slice for each fifth of the treats completed.
   const TREATS = FS.USEFUL.filter(k => FS.ITEMS[k].table);
@@ -14,11 +14,11 @@ FS.deco = (() => {
     return got ? Math.min(FS.TABLE.length, 1 + Math.floor(got / all * (FS.TABLE.length - 1) + 1e-6)) : 0;
   };
   function show(slot, src, cls, animate) {
-    const [c, x, y, w, rot] = slot, e = document.createElement('img');
-    e.src = src;
+    const [c, x, y, w, rot, pic] = slot, e = document.createElement('img'), W = c === 'M' ? 10 : 7;
+    e.src = pic ? `assets/${pic}.webp` : src;
     e.alt = '';
     e.className = cls;
-    e.style.cssText = `left:${x / 7}%;top:${y / 10}%;width:${w / 7}%;rotate:${rot || 0}deg`;
+    e.style.cssText = `left:${x / W}%;top:${y / 10}%;width:${w / W}%;rotate:${rot || 0}deg` + (c === 'M' ? `;z-index:${Math.round(y / 10)}` : '');
     cl(c).append(e);
     if (animate) {
       gsap.from(e, { scale: 0, duration: .55, ease: 'back.out(2.2)' });
@@ -49,11 +49,13 @@ FS.deco = (() => {
     const it = FS.ITEMS[k];
     if (it.target) return it.target();
     if (it.table) {
-      const t = FS.TABLE[Math.min(placed.treats || 0, FS.TABLE.length - 1)], r = cl(t[0]).getBoundingClientRect();
-      return { x: r.left + t[1] / 700 * r.width, y: r.top + t[2] / 1000 * r.height, w: t[3] / 700 * r.width };
+      return at(FS.TABLE[Math.min(placed.treats || 0, FS.TABLE.length - 1)]);
     }
-    const s = it.slots[Math.min(placed[k] || 0, it.slots.length - 1)], r = cl(s[0]).getBoundingClientRect();
-    return { x: r.left + s[1] / 700 * r.width, y: r.top + s[2] / 1000 * r.height, w: s[3] / 700 * r.width };
+    return at(it.slots[Math.min(placed[k] || 0, it.slots.length - 1)]);
+  }
+  function at([c, x, y, w]) {
+    const r = cl(c).getBoundingClientRect(), W = c === 'M' ? 1000 : 700;
+    return { x: r.left + x / W * r.width, y: r.top + y / 1000 * r.height, w: w / W * r.width };
   }
   function flyOne(k, from, delay, then) {
     const to = targetOf(k), e = document.createElement('img'), s = from.width, d = FS.calm ? .01 : .95;

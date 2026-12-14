@@ -1,8 +1,11 @@
 /* The village drawing: two clusters placed left and right of the puzzle. */
 window.FS = window.FS || {};
 FS.village = (() => {
+  const mid = (src, x, y, w, z) => `<img class="v" src="assets/scene/${src}.webp" alt="" style="left:${x / 10}%;top:${y / 10}%;width:${w / 10}%;z-index:${z}">`;
   const img = (src, x, y, w, cls) => `<img class="v ${cls}" src="assets/scene/${src}.webp" alt="" style="left:${x / 7}%;top:${y / 10}%;width:${w / 7}%">`;
   function build() {
+    // The path through the arch and its snowy bushes are always there; everything else in the middle is won in the puzzle.
+    document.getElementById('cl-M').innerHTML = mid('path', 500, 845, 300, 1) + mid('bushes', 340, 900, 130, 90) + mid('bushes', 668, 905, 120, 90);
     document.getElementById('cl-L').innerHTML =
       img('fence', 575, 640, 250, 'z0') + img('tree', 215, 385, 430, 'z1 lit-tree') + img('sleigh_r', 210, 850, 420, 'z3 lit-sleigh pending" id="v-sleigh') +
       `<svg id="reins" class="area-sleigh" viewBox="380 800 300 120" style="left:${380 / 7}%;top:80%;width:${300 / 7}%">${FS.REINS.map(([a, b, c, d]) =>

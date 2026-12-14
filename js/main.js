@@ -61,7 +61,7 @@ window.FS = window.FS || {};
     } else {
       // While viewing the finished village there is no board, so the village spreads out.
       const viewing = document.body.classList.contains('viewing');
-      const side = viewing ? vw / 2 : (vw - cell * 10 - 24) / 2;
+      const side = viewing ? vw * .3 : (vw - cell * 10 - 24) / 2;
       w = Math.min(side * 1.02, (vh - foot - (viewing ? 70 : 30)) * .7); h = w / .7;
       root.setProperty('--ground', vh + 'px');
       root.setProperty('--cl-bottom', foot + 'px');
