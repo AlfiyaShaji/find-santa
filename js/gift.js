@@ -24,11 +24,14 @@ FS.finale = async () => {
   const to = (t, v) => new Promise(r => gsap.to(t, { ...v, duration: (v.duration || .6) * slow, onComplete: r }));
   const speak = async (t, ms) => { say.textContent = t; say.classList.add('on'); await FS.wait(ms * Math.max(slow, .5)); say.classList.remove('on'); };
   // Santa is drawn at one size (Hs) and scaled; put() places his feet at (cx, by).
-  const Hs = Math.min(innerHeight * .5, 420), Ws = Hs * .68;
+  const Hs = Math.min(innerHeight * .5, 420);
   who.style.height = Hs + 'px';
-  const put = (cx, by, s) => ({ x: cx - Ws / 2, y: by - Hs, scale: s });
+  const put = (cx, by, s) => ({ x: cx - who.offsetWidth / 2, y: by - Hs, scale: s });   // his box is wider while he walks with the sack
+  new Image().src = 'assets/scene/santa_walk_l.webp';
   const walk = async (cx, by, s, secs) => {
-    const bob = gsap.to(santa, { y: -Hs * .025, rotation: 3, duration: .2, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    // One step = a little hop and a rock from foot to foot, so he really looks like he is walking.
+    const step = .18 * Math.max(slow, .3), up = { y: -Hs * .045, duration: step, ease: 'sine.out' }, down = { y: 0, rotation: 0, duration: step, ease: 'sine.in' };
+    const bob = gsap.timeline({ repeat: -1 }).to(santa, { ...up, rotation: -3.5 }).to(santa, down).to(santa, { ...up, rotation: 3.5 }).to(santa, down);
     await to(who, { ...put(cx, by, s), duration: secs, ease: 'none' });
     bob.kill(); gsap.set(santa, { y: 0, rotation: 0 });
   };
@@ -46,16 +49,21 @@ FS.finale = async () => {
   FS.audio.play('santa'); FS.confetti(60);
   await speak('Ho ho ho! You found me!', 2200);
 
-  // 2. Santa comes out and starts walking
+  // 2. Santa picks up his sack, comes out of the door and turns towards his sleigh
   const sleigh = document.querySelector('#cl-L .lit-sleigh'), sl = R(sleigh);
   const sNear = sl.height * 1.2 / Hs;
-  await walk(door.left + door.width / 2, door.bottom + (sl.bottom - door.bottom) * .3, (sDoor + sNear) / 2, 1.1);
+  const feet = door.left + door.width / 2;
+  await to(who, { scale: sDoor * .9, duration: .25 });
+  santa.src = 'assets/scene/santa_walk_l.webp'; who.classList.add('walking');
+  gsap.set(who, put(feet, door.bottom, sDoor * .9));
+  await to(who, { scale: sDoor, duration: .25, ease: 'back.out(2)' });
+  await walk(feet - door.width * .5, sl.bottom - sl.height * .04, sNear, 1.4);   // down to the front of the village, then along the snow
   gsap.to(glow, { opacity: .6, duration: 1 });
 
   // 3. Santa walks towards the sleigh (left side of the village)
   say.textContent = 'Time to get my sleigh ready!'; say.classList.add('on');
   const beside = sl.left + sl.width * .75;
-  await walk(beside, sl.bottom - sl.height * .04, sNear, 2.6);
+  await walk(beside, sl.bottom - sl.height * .04, sNear, 3.4);
   say.classList.remove('on');
 
   // The sleigh and everything on it become one group that can fly.
@@ -112,7 +120,7 @@ FS.finale = async () => {
   ride.remove();
   gift.src = `assets/scene/gift_${tier.id}.webp`;
   gift.className = 'on ' + tier.id;
-  santa.src = 'assets/scene/santa_gift.webp';
+  santa.src = 'assets/scene/santa_gift.webp'; who.classList.remove('walking');
   gsap.set(who, { ...put(seatX, seatB, rh / Hs), opacity: 1 });
   await to(who, { ...put(beside, sl.bottom - sl.height * .04, sNear), duration: .6, ease: 'bounce.out' });
   const foot = document.querySelector('.g-foot').offsetHeight;
