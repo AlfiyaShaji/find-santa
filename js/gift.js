@@ -73,6 +73,10 @@ FS.finale = async () => {
     const w = p.offsetWidth || r.width, h = p.offsetHeight || r.height;   // SVGs (the reins) have no offset size
     c.removeAttribute('class');
     if (p.id) c.removeAttribute('id');
+    // The copy sits by its centre, so it keeps only its tilt: a shift left over from a fly-in animation would move it twice.
+    const cs = getComputedStyle(p), m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform);
+    const tilt = Math.atan2(m.b, m.a) * 180 / Math.PI + (parseFloat(cs.rotate) || 0);
+    Object.assign(c.style, { translate: 'none', rotate: 'none', transform: `rotate(${tilt}deg)` });
     Object.assign(c.style, { left: r.left + r.width / 2 - w / 2 - box.l + 'px', top: r.top + r.height / 2 - h / 2 - box.t + 'px', width: w + 'px', zIndex: z, filter: getComputedStyle(p).filter });
     if (p.tagName === 'svg') { c.style.height = h + 'px'; c.style.position = 'absolute'; }
     if (p === sleigh) ride.append(rider);       // Santa sits just behind the front of the sleigh
