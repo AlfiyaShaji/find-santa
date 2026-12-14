@@ -52,3 +52,5 @@ img.z4 { filter: drop-shadow(0 2px 2px rgba(6, 10, 40, .45)); }
 #reins { position: absolute; z-index: 3; overflow: visible; pointer-events: none; }
 #reins path, #fin-ride svg path { fill: none; stroke: #c4162f; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .4)); opacity: 0; }
 #reins path.on, #fin-ride svg path.on { opacity: 1; }
+
+.pending { display: none; }

@@ -31,6 +31,9 @@ FS.deco = (() => {
     show(it.slots[i], it.img ? `assets/${it.img}.webp` : FS.icon(k), 'v area-' + it.area + ' ' + (it.under ? 'z' + (it.under + 1) : 'z4'), animate);
   }
   function sync(animate) {
+    const has = test => FS.USEFUL.some(k => test(FS.ITEMS[k]) && units(k) > 0);
+    if (has(it => it.area === 'sleigh')) FS.village.reveal('sleigh', animate);
+    if (has(it => it.table)) FS.village.reveal('table', animate);
     for (const k of FS.USEFUL) {
       while ((placed[k] || 0) < wanted(k)) { place(k, placed[k] || 0, animate); placed[k] = (placed[k] || 0) + 1; }
     }

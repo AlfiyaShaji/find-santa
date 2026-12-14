@@ -4,14 +4,14 @@ FS.village = (() => {
   const img = (src, x, y, w, cls) => `<img class="v ${cls}" src="assets/scene/${src}.webp" alt="" style="left:${x / 7}%;top:${y / 10}%;width:${w / 7}%">`;
   function build() {
     document.getElementById('cl-L').innerHTML =
-      img('fence', 575, 640, 250, 'z0') + img('tree', 215, 385, 430, 'z1 lit-tree') + img('sleigh_r', 210, 850, 420, 'z3 lit-sleigh') +
+      img('fence', 575, 640, 250, 'z0') + img('tree', 215, 385, 430, 'z1 lit-tree') + img('sleigh_r', 210, 850, 420, 'z3 lit-sleigh pending" id="v-sleigh') +
       `<svg id="reins" class="area-sleigh" viewBox="380 800 300 120" style="left:${380 / 7}%;top:80%;width:${300 / 7}%">${FS.REINS.map(([a, b, c, d]) =>
         `<path d="M${a} ${b}Q${(a + c) / 2} ${Math.max(b, d) + 22} ${c} ${d}"/>`).join('')}</svg>`;
     document.getElementById('cl-R').innerHTML =
       img('house', 385, 366, 620, 'z1 lit-house') +
       `<div id="house-snow" style="left:${392 / 7}%;top:41%;width:${130 / 7}%;height:18%"></div>` +
       img('hearth', 104, 755, 185, 'z1 lit-hearth') +
-      `<svg class="v z2" style="left:${495 / 7}%;top:84%;width:${410 / 7}%" viewBox="0 0 410 230">
+      `<svg id="v-table" class="v z2 pending" style="left:${495 / 7}%;top:84%;width:${410 / 7}%" viewBox="0 0 410 230">
         <path d="M60 70h16v150H60zM334 70h16v150h-16z" fill="#4a2b18"/>
         <path d="M22 60h18v165H22zM370 60h18v165h-18z" fill="#6b4022"/>
         <path d="M50 4h310l48 74H2z" fill="#b3172f"/>
@@ -25,7 +25,14 @@ FS.village = (() => {
     for (const a in areas) st.setProperty('--' + a, areas[a].toFixed(3));
     st.setProperty('--fire', Math.min(1, (FS.state.units.firewood || 0) / FS.NEED).toFixed(2));
   }
-  return { build, glow };
+  /* The sleigh and the table are not in the village at first: each appears with its first matched item. */
+  function reveal(id, animate) {
+    const e = document.getElementById('v-' + id);
+    if (!e || !e.classList.contains('pending')) return;
+    e.classList.remove('pending');
+    if (animate) { gsap.from(e, { scale: 0, opacity: 0, duration: .7, ease: 'back.out(1.6)' }); FS.puff(e, 14, 'gold'); }
+  }
+  return { build, glow, reveal };
 })();
 
 /* Harness threads: shown one at a time, drawn from the sleigh to the reindeer. */

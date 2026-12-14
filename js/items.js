@@ -10,7 +10,7 @@ FS.AREAS = {
   village: { name: 'Village', max: 15 }
 };
 
-FS.NEED = 6;          // objects needed to complete one decoration type
+FS.NEED = 8;          // objects needed to complete one decoration type
 FS.ROUNDS = 8;        // puzzle rounds of 6 swaps
 FS.SWAPS = 6;         // valid swaps in each round
 FS.CELLS = 50;
@@ -61,12 +61,6 @@ FS.ITEMS = {
   ginger:      { name: 'Gingerbread man',area: 'village', table: true, slots: [] },
   pudding:     { name: 'Pudding',        area: 'village', tone: 'cake', table: true, slots: [] },
   cocoa:       { name: 'Hot chocolate',  area: 'village', table: true, slots: [] },
-
-  // --- Fillers: pretty, but they decorate nothing
-  pinecone:    { name: 'Pine cone', area: null },
-  chocolate:   { name: 'Chocolate', area: null },
-  donut:       { name: 'Donut',     area: null },
-  cookie:      { name: 'Cookie',    area: null }
 };
 
 /* The Christmas table: [cluster, x, y, width, picture]. The big cake comes first. */
@@ -107,7 +101,6 @@ FS.ITEMS.reins.slots = [0, 1];
 })();
 
 FS.USEFUL = Object.keys(FS.ITEMS).filter(k => FS.ITEMS[k].area);
-FS.FILLERS = Object.keys(FS.ITEMS).filter(k => !FS.ITEMS[k].area);
 FS.icon = k => `assets/items/${k}.webp`;
 
 FS.shuffle = a => {
@@ -129,5 +122,5 @@ FS.makePlan = () => {
       if (ok) return rounds;
     }
   };
-  return [...half(), ...half().slice(0, FS.ROUNDS - 6)].map((r, i) => [...r, FS.FILLERS[i % FS.FILLERS.length]]);
+  return [...half(), ...half().slice(0, FS.ROUNDS - 6)];   // 6 useful objects per round, no fillers
 };

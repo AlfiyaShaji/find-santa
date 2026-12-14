@@ -4,7 +4,7 @@ FS.REWARDS = {
   legendary: [['star_gold', 'Golden Star of Christmas'], ['reindeer', 'Captain of the Sleigh'], ['sack', "Santa's Magic Sack"]],
   premium:   [['bell', 'Jingle Bell Badge'], ['train', 'Toy Train Master'], ['wreath', 'Village Designer Wreath']],
   standard:  [['snowman', 'Snowman Friend'], ['lantern', 'Lantern Keeper'], ['stocking', 'Stuffed Stocking']],
-  basic:     [['cane', 'Candy Cane Badge'], ['ginger', 'Gingerbread Helper'], ['pinecone', 'Lucky Pine Cone']]
+  basic:     [['cane', 'Candy Cane Badge'], ['ginger', 'Gingerbread Helper'], ['pine', 'Little Pine Tree']]
 };
 FS.finale = async () => {
   const $ = s => document.querySelector(s), santa = $('#fin-santa'), say = $('#fin-say');
@@ -33,6 +33,7 @@ FS.finale = async () => {
     bob.kill(); gsap.set(santa, { y: 0, rotation: 0 });
   };
 
+  FS.village.reveal('sleigh', false);   // Santa needs his sleigh even if none was decorated
   // 1. Santa opens the door of his house (right side of the village)
   const door = R(document.getElementById('house-snow'));
   Object.assign(glow.style, { left: door.left + 'px', top: door.top + 'px', width: door.width + 'px', height: door.height + 'px' });
