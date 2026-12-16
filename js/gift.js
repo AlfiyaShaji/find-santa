@@ -141,7 +141,7 @@ FS.finale = async () => {
     `<li><span>${FS.AREAS[a].name}</span><b><i style="width:${Math.round(areas[a] * 100)}%"></i></b><em>${Math.round(areas[a] * 100)}%</em></li>`).join('');
   const big = $('#res-gift'), btn = $('#open-gift');
   const FRAMES = [1, 2, 3, 4].map(n => `assets/scene/open${n}.webp`);
-  FRAMES.forEach(f => { new Image().src = f; });   // load them now, so the opening runs smoothly
+  const PRELOAD = FRAMES.map(f => { const im = new Image(); im.src = f; im.decode().catch(() => {}); return im; });   // load and decode them now, so the opening has no lag
   big.src = `assets/scene/gift_${tier.id}.webp`;
   $('#res-stage').className = 'res-stage ' + tier.id;
   $('#result').hidden = false;
@@ -149,18 +149,15 @@ FS.finale = async () => {
   btn.focus({ preventScroll: true });
   btn.onclick = async () => {
     btn.disabled = true;
-    await new Promise(r => gsap.to(big, { rotation: 7, duration: .08, yoyo: true, repeat: 11, onComplete: r }));
-    gsap.set(big, { rotation: 0 });
     // The opening, in 4 pictures: the closed gift, the lid lifting, light pouring out, then a burst of sparkles.
+    // It starts at once and runs quickly; the pictures were loaded and decoded when the ending began.
     const film = $('#res-film');
-    film.src = FRAMES[0]; film.hidden = false;
-    await new Promise(r => gsap.fromTo(film, { opacity: 0 }, { opacity: 1, duration: .4 * slow, onComplete: r }));
-    big.hidden = true;
+    film.src = FRAMES[0]; film.hidden = false; big.hidden = true;
     for (let i = 1; i < FRAMES.length; i++) {
-      await FS.wait((i === 1 ? 800 : 650) * slow);
+      await FS.wait(300 * slow);
       film.src = FRAMES[i];
       FS.audio.play(i === FRAMES.length - 1 ? 'big' : 'pick');
-      gsap.fromTo(film, { scale: 1.05 }, { scale: 1, duration: .45, ease: 'power2.out' });
+      gsap.fromTo(film, { scale: 1.04 }, { scale: 1, duration: .25, ease: 'power2.out' });
     }
     FS.audio.play('gift');
     FS.confetti({ legendary: 180, premium: 110, standard: 70, basic: 40 }[tier.id]);
