@@ -115,6 +115,8 @@ FS.finale = async () => {
   gsap.set(ride, { scaleX: 1 });
   wave.kill();
 
+  const GIVE = Array.from({ length: 12 }, (_, i) => `assets/scene/give${i + 1}.webp`);
+  GIVE.forEach(f => { const im = new Image(); im.src = f; im.decode().catch(() => {}); });   // ready before the close-up starts
   // 7. Santa returns and gives the gift
   parts.forEach(p => { p.style.visibility = ''; });
   ride.remove();
@@ -127,11 +129,30 @@ FS.finale = async () => {
   await walk(VW / 2, VH - foot - 12, sNear * 1.25, 1.6);
   FS.confetti(60); FS.audio.play('gift');
 
-  // 8. Santa hands the gift to you
-  await to(who, { ...put(VW / 2, VH - foot - 12, Math.min(1.25, (VH - foot - 90) / Hs)), duration: .8, ease: 'back.out(1.5)' });
-  await to(gift, { scale: 1.2, y: '-8%', duration: .4, yoyo: true, repeat: 1 });
-  await speak(`Your village scored ${total} out of 100. This gift is for you!`, 2800);
+  // 8. Santa hands the gift to you: a close-up in 12 pictures, Santa walking up to the player and holding out the gift.
+  const movie = document.createElement('div'), A = document.createElement('img'), B = document.createElement('img');
+  movie.id = 'fin-movie'; A.alt = 'Santa holds out a gift for you'; B.alt = '';
+  movie.append(A, B);
+  A.src = GIVE[0];
+  $('#finale').append(movie);
+  gsap.set(movie, { xPercent: -50, yPercent: -50, scale: .6 });   // centred by GSAP, which also zooms it
   gsap.to([who, glow], { opacity: 0, duration: .5 });
+  await to(movie, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.4)' });
+  let front = A, back = B;
+  for (let i = 1; i < GIVE.length; i++) {
+    await FS.wait(330 * slow);
+    back.src = GIVE[i];
+    gsap.set(back, { opacity: 0, zIndex: 2 }); gsap.set(front, { zIndex: 1 });
+    gsap.to(back, { opacity: 1, duration: .18 });            // a quick cross-fade keeps his steps smooth
+    [front, back] = [back, front];
+    if (i === 7) say.textContent = `Your village scored ${total} out of 100!`, say.classList.add('on');
+    if (i === 9) { FS.audio.play('gift'); FS.confetti(50); }
+    if (i === 10) say.textContent = 'This gift is for you!';
+  }
+  await FS.wait(1800 * Math.max(slow, .5));
+  say.classList.remove('on');
+  await to(movie, { opacity: 0, scale: .92, duration: .4 });
+  movie.remove();
 
   $('#res-score').textContent = total;
   $('#res-tier').textContent = tier.name + ' gift';
