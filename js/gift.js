@@ -111,23 +111,39 @@ FS.finale = async () => {
   await to(ride, { x: VW * .58, y: -VH * .5, rotation: 0, duration: 1.8, ease: 'sine.inOut' });
   gsap.set(ride, { scaleX: -1 });                                   // turn round to fly back
   await to(ride, { x: VW * .2, y: -VH * .62, duration: 1.8, ease: 'sine.inOut' });
-  await to(ride, { x: 0, y: 0, rotation: 0, duration: 1.5, ease: 'power2.out' });
-  gsap.set(ride, { scaleX: 1 });
+  // It lands beside the far end of the stone path, by the arch, a little smaller because it is further away.
+  // (If the middle of the village is not on screen, it lands back in its own place.)
+  const midSq = document.getElementById('cl-M'), MR = R(midSq);
+  const onPath = MR.width > 0 && getComputedStyle(midSq).visibility !== 'hidden';
+  const P = (x, y) => [MR.left + MR.width * x, MR.top + MR.height * y];   // a point of the middle square, as fractions
+  const ls = onPath ? .62 : 1, bw = box.r - box.l, bh = box.b - box.t;
+  const [lx, ly] = P(.45, .745);                                       // the deer stop just left of the path's far end
+  const land = onPath ? { x: lx - bw * ls / 2 - (box.l + bw / 2), y: ly - bh * ls / 2 - (box.t + bh / 2) } : { x: 0, y: 0 };
+  await to(ride, { ...land, scaleX: -ls, scaleY: ls, rotation: 0, duration: 1.5, ease: 'power2.out' });
+  gsap.set(ride, { scaleX: ls });
   wave.kill();
 
   const GIVE = Array.from({ length: 13 }, (_, i) => `assets/scene/give${i + 1}.webp`);
   const FRAMES = [1, 2, 3, 4].map(n => `assets/scene/open${n}.webp`);   // the gift opening
   [...GIVE, ...FRAMES].forEach(f => { const im = new Image(); im.src = f; im.decode().catch(() => {}); });   // ready before they are needed, so nothing lags
   // 7. Santa returns and gives the gift
-  parts.forEach(p => { p.style.visibility = ''; });
-  ride.remove();
   gift.src = `assets/scene/gift_${tier.id}.webp`;
   gift.className = 'on ' + tier.id;
   santa.src = 'assets/scene/santa_gift.webp'; who.classList.remove('walking');
-  gsap.set(who, { ...put(seatX, seatB, rh / Hs), opacity: 1 });
-  await to(who, { ...put(beside, sl.bottom - sl.height * .04, sNear), duration: .6, ease: 'bounce.out' });
-  const foot = document.querySelector('.g-foot').offsetHeight;
-  await walk(VW / 2, VH - foot - 12, sNear * 1.25, 1.6);
+  const foot = document.querySelector('.g-foot').offsetHeight, seat = R(rider);
+  gsap.set(who, { ...put(seat.left + seat.width * .4, seat.bottom, seat.height / Hs), opacity: 1 });
+  gsap.set(rider, { opacity: 0 });
+  let endX = VW / 2, endY = VH - foot - 12, endS = sNear * 1.25;
+  if (onPath) {
+    // He hops out at the far end of the stone path, small in the distance, and walks down it towards you, growing as he comes.
+    const [fx, fy] = P(.5, .735), [nx, ny] = P(.5, .975);
+    await to(who, { ...put(fx, fy, seat.height / Hs * .95), duration: .6, ease: 'bounce.out' });
+    endX = nx; endY = Math.min(ny, VH - foot - 12);
+    await walk(endX, endY, endS, 2.6);
+  } else {
+    await to(who, { ...put(beside, sl.bottom - sl.height * .04, sNear), duration: .6, ease: 'bounce.out' });
+    await walk(endX, endY, endS, 1.6);
+  }
   FS.confetti(60); FS.audio.play('gift');
 
   // 8. Santa hands the gift to you: a close-up in 13 pictures, Santa walking up to the player and holding out the gift.
@@ -139,14 +155,20 @@ FS.finale = async () => {
   // He stands on the ground just above the score bar, as tall as the village allows; GSAP centres him and zooms him in.
   const MH = Math.min(VH - foot - 40, (VW - 16) * 536 / 605);
   Object.assign(movie.style, { bottom: foot + 'px', height: MH + 'px' });
-  gsap.set(movie, { xPercent: -50, scale: .6 });
-  gsap.to([who, glow], { opacity: 0, duration: .5 });
+  // The close-up starts as big as Santa was on the path (in the first picture he is 343 of 536 high) and grows
+  // steadily, picture by picture, to full size on the last one.
+  const s0 = Math.min(.9, Math.max(.25, Hs * endS * .95 / (MH * 343 / 536)));
+  // In the first two pictures his feet are above the bottom edge (by 124 and 35 of 536): lower him onto the ground.
+  const FEET = [124, 35], low = i => gsap.set(movie, { y: (FEET[i] || 0) / 536 * MH * gsap.getProperty(movie, 'scale') });
+  gsap.set(movie, { xPercent: -50, scale: s0 }); low(0);
+  gsap.to([who, glow], { opacity: 0, duration: .4 });
   say.classList.add('side');
-  await to(movie, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.4)' });
+  await to(movie, { opacity: 1, duration: .3 });
+  gsap.to(movie, { scale: 1, duration: (330 * (GIVE.length - 1) / 1000 + .2) * slow, ease: 'sine.inOut' });
   let front = A, back = B;
   for (let i = 1; i < GIVE.length; i++) {
     await FS.wait(330 * slow);
-    back.src = GIVE[i];
+    back.src = GIVE[i]; low(i);
     gsap.set(back, { opacity: 0, zIndex: 2 }); gsap.set(front, { zIndex: 1 });
     const fade = i === GIVE.length - 1 ? .4 : .18;
     gsap.to(back, { opacity: 1, duration: fade });
@@ -171,6 +193,8 @@ FS.finale = async () => {
   say.classList.remove('on');
   await to(movie, { opacity: 0, scale: 1.08, duration: .3 });
   movie.remove(); say.classList.remove('side');
+  parts.forEach(p => { p.style.visibility = ''; });   // the sleigh goes back to its own place in the village
+  ride.remove();
 
   $('#res-score').textContent = total;
   $('#res-tier').textContent = tier.name + ' gift';
