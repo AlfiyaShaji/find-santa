@@ -59,3 +59,16 @@ img.z4 { filter: drop-shadow(0 2px 2px rgba(6, 10, 40, .45)); }
 #reins path.on, #fin-ride svg path.on { opacity: 1; }
 
 .pending { display: none; }
+
+/* Night sky: twinkling stars and the bright guiding star. */
+#scene .tw { animation: twinkle 3s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: .15; } to { opacity: 1; } }
+#scene .guide > * { transform-box: fill-box; transform-origin: center; animation: shine 3.2s ease-in-out infinite alternate; }
+@keyframes shine { from { scale: .86; opacity: .85; } to { scale: 1.08; opacity: 1; } }
+
+/* A string of coloured lights hung between the two lamps by the arch, once both lamps are in the village. */
+#lights { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 76; overflow: visible; pointer-events: none; opacity: 0; transition: opacity .8s; }
+#lights.on { opacity: 1; }
+#lights path { fill: none; stroke: #3b2a1e; stroke-width: 1.6; }
+#lights circle { animation: bulb 1.6s ease-in-out infinite alternate; filter: drop-shadow(0 0 4px currentColor); }
+@keyframes bulb { from { opacity: .45; } to { opacity: 1; } }
