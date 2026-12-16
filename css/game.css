@@ -132,7 +132,8 @@
 .res-stage { position: relative; display: grid; place-items: center; min-height: 250px; border-radius: 16px; background: radial-gradient(circle, #fff 5%, #d9e2fb 70%); }
 .res-stage.legendary { background: radial-gradient(circle, #fff6c9 5%, #f6c453 75%); } .res-stage.premium { background: radial-gradient(circle, #fff 5%, #c3cbe0 75%); } .res-stage.standard { background: radial-gradient(circle, #f3fff4 5%, #a9d8bb 75%); }
 #res-gift { width: min(190px, 60%); max-height: 200px; object-fit: contain; align-self: end; margin-bottom: 20px; }
-#res-prize { position: absolute; width: 110px; height: 110px; object-fit: contain; top: 8px; }
+#res-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; border-radius: 16px; }   /* the gift-opening photos */
+#res-prize { position: absolute; z-index: 1; filter: drop-shadow(0 4px 10px rgba(255, 200, 80, .7)); width: 110px; height: 110px; object-fit: contain; top: 8px; }
 .res-total b { font-size: 46px; line-height: 1; color: var(--berry); } #res-best { margin-left: 8px; font-weight: 700; color: var(--pine); }
 #res-bars { display: grid; gap: 7px; margin-bottom: 10px; } #res-bars li { display: grid; grid-template-columns: 1fr auto; font-weight: 600; font-size: 15px; line-height: 1.2; } #res-bars b { background: #dde4f8; --c: var(--pine); } #res-bars em { font-style: normal; }
 @media (max-width: 620px) { .card.result { grid-template-columns: 1fr; gap: 10px; } .res-stage { min-height: 190px; } #res-gift { max-height: 110px; } #res-prize { width: 80px; height: 80px; } }
