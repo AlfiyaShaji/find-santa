@@ -116,7 +116,8 @@ FS.finale = async () => {
   wave.kill();
 
   const GIVE = Array.from({ length: 13 }, (_, i) => `assets/scene/give${i + 1}.webp`);
-  GIVE.forEach(f => { const im = new Image(); im.src = f; im.decode().catch(() => {}); });   // ready before the close-up starts
+  const FRAMES = [1, 2, 3, 4].map(n => `assets/scene/open${n}.webp`);   // the gift opening
+  [...GIVE, ...FRAMES].forEach(f => { const im = new Image(); im.src = f; im.decode().catch(() => {}); });   // ready before they are needed, so nothing lags
   // 7. Santa returns and gives the gift
   parts.forEach(p => { p.style.visibility = ''; });
   ride.remove();
@@ -155,9 +156,20 @@ FS.finale = async () => {
     if (i === 9) { FS.audio.play('gift'); FS.confetti(50); }
     if (i === 10) say.textContent = 'This gift is for you!';
   }
-  await FS.wait(1800 * Math.max(slow, .5));
+  // The player opens the gift by tapping it in Santa's hands (the last picture is 536 x 640; the gift fills
+  // 26-75% of its width and 52-95% of its height, and the picture is centred at full height in the wider box).
+  await FS.wait(700 * Math.max(slow, .5));
+  say.textContent = 'Tap the gift to open it!';
+  const tap = document.createElement('button'), r = (536 / 640) / (605 / 536);
+  tap.id = 'fin-tap'; tap.type = 'button'; tap.setAttribute('aria-label', 'Open your gift');
+  Object.assign(tap.style, { left: ((1 - r) / 2 + .26 * r) * 100 + '%', width: .49 * r * 100 + '%', top: '52%', height: '43%' });
+  movie.append(tap);
+  tap.focus({ preventScroll: true });
+  await new Promise(done => { tap.onclick = done; });
+  tap.remove();
+  FS.audio.play('pick');
   say.classList.remove('on');
-  await to(movie, { opacity: 0, scale: .92, duration: .4 });
+  await to(movie, { opacity: 0, scale: 1.08, duration: .3 });
   movie.remove(); say.classList.remove('side');
 
   $('#res-score').textContent = total;
@@ -167,13 +179,11 @@ FS.finale = async () => {
   $('#res-bars').innerHTML = Object.keys(FS.AREAS).map(a =>
     `<li><span>${FS.AREAS[a].name}</span><b><i style="width:${Math.round(areas[a] * 100)}%"></i></b><em>${Math.round(areas[a] * 100)}%</em></li>`).join('');
   const big = $('#res-gift'), btn = $('#open-gift');
-  const FRAMES = [1, 2, 3, 4].map(n => `assets/scene/open${n}.webp`);
-  const PRELOAD = FRAMES.map(f => { const im = new Image(); im.src = f; im.decode().catch(() => {}); return im; });   // load and decode them now, so the opening has no lag
   big.src = `assets/scene/gift_${tier.id}.webp`;
   $('#res-stage').className = 'res-stage ' + tier.id;
   $('#result').hidden = false;
   gsap.from('#result .card', { y: 60, opacity: 0, duration: .5 });
-  btn.focus({ preventScroll: true });
+  btn.hidden = true;   // the gift was already opened by tapping it in Santa's hands
   btn.onclick = async () => {
     btn.disabled = true;
     // The opening, in 4 pictures: the closed gift, the lid lifting, light pouring out, then a burst of sparkles.
@@ -200,6 +210,7 @@ FS.finale = async () => {
     $('#see-village').hidden = false;
     $('#see-village').focus({ preventScroll: true });
   };
+  FS.wait(250).then(btn.onclick);   // the card slides in and the gift opens straight away
   /* Show the whole finished village, with a small bar to get back to the gift or play again. */
   $('#bar-score').textContent = `${total}/100`;
   $('#bar-text').textContent = `${tier.name} gift: ${reward}`;
