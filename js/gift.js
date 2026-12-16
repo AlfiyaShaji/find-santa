@@ -133,10 +133,14 @@ FS.finale = async () => {
   const movie = document.createElement('div'), A = document.createElement('img'), B = document.createElement('img');
   movie.id = 'fin-movie'; A.alt = 'Santa holds out a gift for you'; B.alt = '';
   movie.append(A, B);
-  A.src = GIVE[0];
+  A.src = GIVE[0]; B.src = GIVE[1]; B.style.opacity = 0;   // an image without a picture would show an outline
   $('#finale').append(movie);
-  gsap.set(movie, { xPercent: -50, yPercent: -50, scale: .6 });   // centred by GSAP, which also zooms it
+  // He stands on the ground just above the score bar, as tall as the village allows; GSAP centres him and zooms him in.
+  const MH = Math.min(VH - foot - 40, (VW - 16) * 536 / 605);
+  Object.assign(movie.style, { bottom: foot + 'px', height: MH + 'px' });
+  gsap.set(movie, { xPercent: -50, scale: .6 });
   gsap.to([who, glow], { opacity: 0, duration: .5 });
+  say.classList.add('side');
   await to(movie, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.4)' });
   let front = A, back = B;
   for (let i = 1; i < GIVE.length; i++) {
@@ -152,7 +156,7 @@ FS.finale = async () => {
   await FS.wait(1800 * Math.max(slow, .5));
   say.classList.remove('on');
   await to(movie, { opacity: 0, scale: .92, duration: .4 });
-  movie.remove();
+  movie.remove(); say.classList.remove('side');
 
   $('#res-score').textContent = total;
   $('#res-tier').textContent = tier.name + ' gift';
