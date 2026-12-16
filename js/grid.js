@@ -66,11 +66,21 @@ FS.grid = (() => {
     el.append(b);
     return b;
   }
+  /* Objects for new pieces: only those the village still needs. Finished ones already on the board stay, but no new
+     ones fall in. With fewer than 4 left in this round, other still-needed objects join (then finished ones), so the
+     board never runs short of different objects. */
+  function pool() {
+    const needed = k => (FS.state.units[k] || 0) < FS.NEED, MIN = 4;
+    let p = types.filter(needed);
+    if (p.length < MIN) p = p.concat(FS.shuffle(FS.USEFUL.filter(k => needed(k) && !p.includes(k))).slice(0, MIN - p.length));
+    if (p.length < MIN) p = p.concat(types.filter(k => !p.includes(k)).slice(0, MIN - p.length));
+    return p;
+  }
   async function deal() {
     el.querySelectorAll('.piece').forEach(p => p.remove());
     // Special pieces left on the board are not lost: each one moves onto a random object of the new board.
     const carry = sp ? sp.filter(Boolean) : [];
-    g = FS.newBoard(types);
+    g = FS.newBoard(pool());
     sp = g.map(() => null);
     FS.shuffle(g.map((_, i) => i)).slice(0, carry.length).forEach((i, n) => {
       sp[i] = carry[n];
@@ -201,7 +211,7 @@ FS.grid = (() => {
     }
   }
   async function drop(dead) {
-    const moves = [], fresh = [], c = cell();
+    const moves = [], fresh = [], c = cell(), kinds = pool();
     for (let x = 0; x < C; x++) {
       let to = FS.ROWS - 1;
       for (let y = to; y >= 0; y--) {
@@ -213,7 +223,7 @@ FS.grid = (() => {
       const holes = to + 1;
       for (; to >= 0; to--) {
         const j = to * C + x;
-        g[j] = types[Math.floor(Math.random() * types.length)];
+        g[j] = kinds[Math.floor(Math.random() * kinds.length)];
         sp[j] = null;
         pieces[j] = make(g[j], j);
         fresh.push(pieces[j]);
