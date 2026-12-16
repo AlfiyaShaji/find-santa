@@ -123,7 +123,7 @@ FS.finale = async () => {
   gsap.set(ride, { scaleX: ls });
   wave.kill();
 
-  const GIVE = Array.from({ length: 13 }, (_, i) => `assets/scene/give${i + 1}.webp`);
+  const GIVE = Array.from({ length: 11 }, (_, i) => `assets/scene/give${i + 1}.webp`);
   const FRAMES = [1, 2, 3, 4].map(n => `assets/scene/open${n}.webp`);   // the gift opening
   [...GIVE, ...FRAMES].forEach(f => { const im = new Image(); im.src = f; im.decode().catch(() => {}); });   // ready before they are needed, so nothing lags
   // 7. Santa returns and gives the gift
@@ -146,7 +146,7 @@ FS.finale = async () => {
   }
   FS.confetti(60); FS.audio.play('gift');
 
-  // 8. Santa hands the gift to you: a close-up in 13 pictures, Santa walking up to the player and holding out the gift.
+  // 8. Santa hands the gift to you: a close-up in 11 pictures, Santa walking up to the player and holding out the gift.
   const movie = document.createElement('div'), A = document.createElement('img'), B = document.createElement('img');
   movie.id = 'fin-movie'; A.alt = 'Santa holds out a gift for you'; B.alt = '';
   movie.append(A, B);
@@ -174,9 +174,9 @@ FS.finale = async () => {
     gsap.to(back, { opacity: 1, duration: fade });
     gsap.to(front, { opacity: 0, duration: fade });            // the pictures have no background, so the old one must go too   // a quick cross-fade keeps his steps smooth; the last, close-up picture fades in gently
     [front, back] = [back, front];
-    if (i === 7) say.textContent = `Your village scored ${total} out of 100!`, say.classList.add('on');
-    if (i === 9) { FS.audio.play('gift'); FS.confetti(50); }
-    if (i === 10) say.textContent = 'This gift is for you!';
+    if (i === 5) say.textContent = `Your village scored ${total} out of 100!`, say.classList.add('on');
+    if (i === 7) { FS.audio.play('gift'); FS.confetti(50); }
+    if (i === 8) say.textContent = 'This gift is for you!';
   }
   // The player opens the gift by tapping it in Santa's hands (the last picture is 536 x 640; the gift fills
   // 26-75% of its width and 52-95% of its height, and the picture is centred at full height in the wider box).
